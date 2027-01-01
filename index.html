@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Try the Look — Demo Lookbook Interativo</title>
+<!--
+  DEMO do Módulo 1 da skill loja_lookbook_interativo.
+  As figuras e os tênis são SVG desenhados marcando posição:
+  no site real entram aqui as FOTOS RECORTADAS (fundo transparente)
+  dos modelos de corpo inteiro, das peças e dos produtos do cliente.
+  Procure por "FOTO REAL" nos comentários do JS.
+-->
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{--ink:#111;--paper:#faf9f7;--line:#ddd8d2;--muted:#8a857e}
+  html{scroll-behavior:smooth}
+  body{font-family:"Helvetica Neue",Arial,sans-serif;background:var(--paper);color:var(--ink);overflow-x:hidden}
+  button{font:inherit;background:none;border:none;cursor:pointer;color:inherit}
+  button:focus-visible,a:focus-visible{outline:2px solid #111;outline-offset:3px}
+  header{display:flex;justify-content:space-between;align-items:center;padding:22px 4vw;border-bottom:1px solid var(--line);font-size:12px;letter-spacing:.22em;text-transform:uppercase}
+  header .logo{font-size:17px;letter-spacing:.34em;font-weight:600}
+  header a{color:inherit;text-decoration:none}
+  .kicker{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
+  /* ---------- TRY THE LOOK ---------- */
+  .try{display:grid;grid-template-columns:1fr 330px;min-height:calc(100vh - 65px)}
+  .stage{position:relative;overflow:hidden;padding:34px 0 0}
+  .stage h1{font-size:clamp(38px,5.4vw,72px);font-weight:300;letter-spacing:-.02em;padding:0 4vw}
+  .stage h1 em{font-style:normal;font-weight:600}
+  .carousel{position:relative;height:58vh;min-height:430px;margin-top:8px;touch-action:pan-y;
+    cursor:grab;user-select:none;-webkit-user-select:none}
+  .carousel:active{cursor:grabbing}
+  .look{position:absolute;left:50%;bottom:0;width:230px;height:100%;transform-origin:50% 100%;
+    cursor:none;will-change:transform,filter,opacity}
+  .look svg{pointer-events:none}
+  .look svg{width:100%;height:100%}
+  .look .shadow{position:absolute;left:18%;right:18%;bottom:6px;height:16px;border-radius:50%;
+    background:radial-gradient(ellipse,rgba(0,0,0,.28),transparent 70%)}
+  #cursorView{position:fixed;left:0;top:0;width:74px;height:74px;border-radius:50%;background:#111;color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:11px;letter-spacing:.24em;
+    pointer-events:none;opacity:0;transition:opacity .25s;z-index:40;will-change:transform}
+  .ruler{display:flex;align-items:center;gap:18px;padding:18px 4vw 26px;border-top:1px solid var(--line)}
+  .ruler .arrow{width:42px;height:42px;border:1px solid var(--ink);border-radius:50%;font-size:16px;transition:.3s}
+  .ruler .arrow:hover{background:#111;color:#fff}
+  .ruler .track{flex:1;height:1px;background:var(--line);position:relative}
+  .ruler .fill{position:absolute;left:0;top:0;height:1px;background:#111}
+  .ruler .ticks{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.18em;color:var(--muted);margin-top:8px}
+  .ruler .ticks b{color:var(--ink)}
+  .ruler .activeName{font-size:13px;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+  /* painel */
+  .panel{border-left:1px solid var(--line);padding:34px 28px;display:flex;flex-direction:column;gap:6px;background:#fff}
+  .panel h2{font-size:22px;font-weight:500}
+  .panel .count{font-size:11px;letter-spacing:.26em;color:var(--muted);text-transform:uppercase;margin-bottom:14px}
+  .piece{display:flex;align-items:center;gap:14px;padding:13px 0;border-top:1px solid var(--line);transition:background .3s}
+  .piece.hot{background:#f4f1ec}
+  .piece .thumb{width:46px;height:58px;background:#f1eee9;display:flex;align-items:center;justify-content:center;flex:none}
+  .piece .thumb svg{width:34px;height:44px}
+  .piece .nm{font-size:14px}
+  .piece .pr{font-size:13px;color:var(--muted);margin-top:3px}
+  .piece .add{margin-left:auto;width:34px;height:34px;border:1px solid var(--ink);border-radius:50%;font-size:17px;transition:.3s;flex:none}
+  .piece .add:hover,.piece .add.added{background:#111;color:#fff}
+  .bundle{margin-top:auto;padding-top:22px;border-top:1px solid var(--line)}
+  .bundle .t{font-size:15px;font-weight:600}
+  .bundle .s{font-size:13px;color:var(--muted);margin:5px 0 14px}
+  .bundle .totals{display:flex;gap:12px;align-items:baseline;margin-bottom:16px}
+  .bundle .old{text-decoration:line-through;color:var(--muted)}
+  .bundle .new{font-size:22px;font-weight:600}
+  .cta{display:block;width:100%;background:#111;color:#fff;padding:17px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;transition:.3s;text-align:center}
+  .cta:hover{background:#333}
+  /* look isolado */
+  .isolated{position:absolute;inset:0;background:rgba(250,249,247,.94);opacity:0;pointer-events:none;transition:opacity .5s;z-index:20}
+  .isolated.on{opacity:1;pointer-events:auto}
+  .isolated .ghost{position:absolute;bottom:0;width:200px;height:86%;opacity:.14;filter:blur(3px)}
+  .isolated .ghost svg{width:100%;height:100%}
+  .isolated .main{position:absolute;left:50%;bottom:0;width:280px;height:92%;transform:translateX(-50%)}
+  .isolated .main svg{width:100%;height:100%}
+  .isolated .title{position:absolute;top:30px;left:4vw;font-size:clamp(24px,3.4vw,42px);font-weight:300}
+  .isolated .title b{font-weight:600}
+  .isolated .hint{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:.3em;color:var(--muted);white-space:nowrap}
+  .isolated .close{position:absolute;top:26px;right:4vw;font-size:13px;letter-spacing:.24em}
+  .pin{position:absolute;width:34px;height:34px;border-radius:50%;background:#111;color:#fff;font-size:13px;
+    display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);transition:.3s;z-index:3}
+  .pin:hover,.pin.hot{transform:translate(-50%,-50%) scale(1.25);background:#fff;color:#111;box-shadow:0 0 0 1px #111}
+  /* ---------- RODA ---------- */
+  .wheelSec{border-top:1px solid var(--line);padding:70px 4vw 0;position:relative;overflow:hidden}
+  .wheelGrid{display:grid;grid-template-columns:300px 1fr 190px;align-items:center;min-height:480px}
+  .wheelInfo .name{font-size:clamp(44px,5vw,76px);font-weight:300;letter-spacing:-.02em;line-height:1}
+  .wheelInfo .price{font-size:20px;margin:16px 0 10px}
+  .wheelInfo .details{font-size:13px;letter-spacing:.16em;text-transform:uppercase;border-bottom:1px solid #111;padding-bottom:3px}
+  .wheelInfo .counter{margin-top:34px;font-size:12px;letter-spacing:.26em;color:var(--muted)}
+  .wheelStage{position:relative;height:480px;cursor:grab;touch-action:pan-y;
+    user-select:none;-webkit-user-select:none}
+  .wheelStage:active{cursor:grabbing}
+  .shoeItem{position:absolute;left:50%;top:50%;width:340px;will-change:transform,filter,opacity}
+  .shoeItem svg{pointer-events:none}
+  .shoeItem svg{width:100%;filter:drop-shadow(0 34px 22px rgba(0,0,0,.22))}
+  .sizes h3{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;font-weight:500}
+  .sizeGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .sizeGrid button{border:1px solid var(--line);padding:13px 0;font-size:14px;transition:.25s;background:#fff}
+  .sizeGrid button:hover{border-color:#111}
+  .sizeGrid button.sel{background:#111;color:#fff;border-color:#111}
+  .dragBar{border-top:1px solid var(--line);padding:20px 0 26px;text-align:center;font-size:11px;letter-spacing:.42em;color:var(--muted);text-transform:uppercase}
+  /* ---------- EDITORIAL ---------- */
+  .editorial{padding:110px 4vw 90px;border-top:1px solid var(--line)}
+  .editorial .word{font-size:clamp(56px,11vw,168px);font-weight:700;letter-spacing:-.03em;line-height:.95}
+  .editorial p{max-width:420px;color:var(--muted);font-size:15px;line-height:1.7;margin:26px 0 44px}
+  .editorial .photo{height:56vh;min-height:340px;position:relative;overflow:hidden;
+    background:linear-gradient(115deg,#0c0d10 0%,#1d2129 45%,#3a3f4a 72%,#101216 100%)}
+  .editorial .photo::after{content:"";position:absolute;inset:0;
+    background:radial-gradient(ellipse 46% 62% at 68% 42%,rgba(255,214,170,.5),transparent 62%),
+               radial-gradient(ellipse 30% 44% at 30% 78%,rgba(120,150,200,.28),transparent 65%)}
+  .editorial .photo span{position:absolute;left:26px;bottom:22px;color:rgba(255,255,255,.75);font-size:11px;letter-spacing:.3em;z-index:2}
+  footer{padding:30px 4vw;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+  footer a{color:var(--ink)}
+  /* ---------- MODAL ---------- */
+  .modal{position:fixed;inset:0;background:rgba(250,249,247,.97);z-index:60;opacity:0;pointer-events:none;transition:opacity .4s}
+  .modal.on{opacity:1;pointer-events:auto}
+  .modal .box{height:100%;display:grid;grid-template-columns:1fr 360px;align-items:center;padding:0 5vw;gap:4vw}
+  .modal .big{position:relative}
+  .modal .big .shoeWrap{transition:filter .28s,transform .28s,opacity .28s}
+  .modal .big .shoeWrap.morph{filter:blur(14px);transform:scale(.94) rotate(-3deg);opacity:.4}
+  .modal .big svg{width:min(640px,90%);display:block;margin:auto;filter:drop-shadow(0 44px 30px rgba(0,0,0,.25))}
+  .modal .thumbs{position:absolute;left:0;bottom:-8px;display:flex;gap:10px}
+  .modal .thumbs button{width:74px;border:1px solid var(--line);background:#fff;padding:8px 6px;transition:.25s}
+  .modal .thumbs button.sel{border-color:#111}
+  .modal .thumbs svg{width:100%}
+  .modal .nav{position:absolute;top:50%;width:48px;height:48px;border:1px solid #111;border-radius:50%;font-size:17px;background:#fff;transition:.3s}
+  .modal .nav:hover{background:#111;color:#fff}
+  .modal .prev{left:3vw}.modal .next{right:calc(360px + 3vw)}
+  .modal .counter{position:absolute;bottom:34px;right:5vw;font-size:12px;letter-spacing:.26em;color:var(--muted)}
+  .modal .closeM{position:absolute;top:26px;right:5vw;font-size:13px;letter-spacing:.24em}
+  .modalInfo .name{font-size:52px;font-weight:300;line-height:1}
+  .modalInfo .price{font-size:21px;margin:16px 0 30px}
+  .modalInfo .full{display:inline-block;margin-top:24px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;border-bottom:1px solid #111;padding-bottom:3px}
+  @media(max-width:900px){
+    .try{grid-template-columns:1fr}
+    .panel{border-left:none;border-top:1px solid var(--line)}
+    .wheelGrid{grid-template-columns:1fr;min-height:0}
+    .wheelStage{height:380px;order:-1}
+    .shoeItem{width:250px}
+    .modal .box{grid-template-columns:1fr;padding-top:70px;align-content:start;overflow:auto}
+    .modal .next{right:3vw}
+    .modal .thumbs{position:static;margin-top:16px}
+  }
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto}}
+  .tecido-canvas{position:absolute;pointer-events:none}
+  /* uma peça = uma renderização: com canvas de tecido ativo, o
+     svg/img original NUNCA aparece junto (nem no primeiro frame) */
+  .tecido-fonte{visibility:hidden!important}
+</style>
+</head>
+<body>
+<header>
+  <span class="logo">ATELIER</span>
+  <nav style="display:flex;gap:30px">
+    <a href="#looks">Looks</a><a href="#roda">Calçados</a><a href="#editorial">Editorial</a>
+    <a href="arara.html">Módulo 2 — Arara →</a>
+  </nav>
+</header>
+
+<section class="try" id="looks">
+  <div class="stage" id="stage">
+    <p class="kicker" style="padding:0 4vw">Nova coleção — 06 looks</p>
+    <h1>Try the <em>Look.</em></h1>
+    <div class="carousel" id="carousel" aria-label="Carrossel de looks"></div>
+    <div class="ruler">
+      <button class="arrow" id="prevLook" aria-label="Look anterior">←</button>
+      <div style="flex:1">
+        <div class="track"><div class="fill" id="rulerFill"></div></div>
+        <div class="ticks" id="rulerTicks"></div>
+      </div>
+      <span class="activeName" id="activeName"></span>
+      <button class="arrow" id="nextLook" aria-label="Próximo look">→</button>
+    </div>
+    <div class="isolated" id="isolated" aria-hidden="true">
+      <div class="title" id="isoTitle"></div>
+      <button class="close" id="isoClose">CLOSE ✕</button>
+      <div id="isoGhosts"></div>
+      <div class="main" id="isoMain"></div>
+      <p class="hint">TAP A DOT TO SHOP THE PIECE</p>
+    </div>
+  </div>
+
+  <aside class="panel" aria-label="Peças do look">
+    <h2>In this look</h2>
+    <p class="count" id="pieceCount"></p>
+    <div id="pieceList"></div>
+    <div class="bundle">
+      <p class="t" id="bundleTitle"></p>
+      <p class="s">Leve o conjunto completo e economize no total.</p>
+      <div class="totals"><span class="old" id="bundleOld"></span><span class="new" id="bundleNew"></span></div>
+      <button class="cta" id="addLook">Add full look to bag →</button>
+    </div>
+  </aside>
+</section>
+
+<section class="wheelSec" id="roda">
+  <p class="kicker">Calçados — arraste para girar</p>
+  <div class="wheelGrid">
+    <div class="wheelInfo">
+      <div class="name" id="wheelName"></div>
+      <div class="price" id="wheelPrice"></div>
+      <button class="details" id="wheelDetails">View details →</button>
+      <div class="counter" id="wheelCounter"></div>
+    </div>
+    <div class="wheelStage" id="wheelStage" aria-label="Roda de produtos arrastável"></div>
+    <div class="sizes">
+      <h3>Size (EU)</h3>
+      <div class="sizeGrid" id="wheelSizes"></div>
+    </div>
+  </div>
+  <div class="dragBar">— Drag the wheel —</div>
+</section>
+
+<section class="editorial" id="editorial">
+  <div class="word">OBSESSED.</div>
+  <p>Peças pensadas para serem usadas juntas, todos os dias. Tecido pesado, caimento limpo e nada sobrando — o look inteiro em um toque.</p>
+  <div class="photo"><span>EDITORIAL — FOTO REAL DA CAMPANHA ENTRA AQUI</span></div>
+</section>
+
+<footer>
+  <span>Atelier — demo do modelo</span>
+  <a href="arara.html">Ver Módulo 2: Arara →</a>
+</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-hidden="true">
+  <button class="closeM" id="modalClose">Close ✕</button>
+  <div class="box">
+    <div class="big">
+      <div class="shoeWrap" id="modalShoe"></div>
+      <div class="thumbs" id="modalThumbs"></div>
+    </div>
+    <div class="modalInfo">
+      <div class="name" id="modalName"></div>
+      <div class="price" id="modalPrice"></div>
+      <div class="sizes"><h3>Size (EU)</h3><div class="sizeGrid" id="modalSizes"></div></div>
+      <button class="cta" id="modalCta" style="margin-top:26px">Select a size</button>
+      <a class="full" href="#" onclick="return false">View full details →</a>
+    </div>
+  </div>
+  <button class="nav prev" id="modalPrev" aria-label="Produto anterior">←</button>
+  <button class="nav next" id="modalNext" aria-label="Próximo produto">→</button>
+  <div class="counter" id="modalCounter"></div>
+</div>
+
+<div id="cursorView">VIEW</div>
+<script>
+"use strict";
+/* ===== FÍSICA DE INTERAÇÃO (padrão do vídeo) =====
+   Arrasto 1:1 seguindo o dedo/mouse, posição contínua (float),
+   momento ao soltar, atrito e snap elástico para o item mais
+   próximo. Blur/escala/opacity contínuos pela distância ao centro.
+   Celular fraco reduz o blur; nunca desliga arrasto/balanço. */
+const REDUZIR_MOV = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const APARELHO_FRACO = (navigator.hardwareConcurrency||8) <= 4 ||
+  (navigator.connection && navigator.connection.saveData);
+const FATOR_BLUR = APARELHO_FRACO ? 0.35 : 1;
+const clampF = (v,a,b)=>Math.max(a,Math.min(b,v));
+
+function criarArrastoFisico(op){
+  const st = {pos:op.inicial||0, vel:0, alvo:op.inicial||0, arrastando:false,
+    raf:0, ultimo:0, amostras:[], inicioX:0, inicioPos:0, moveu:0,
+    ponteiro:null, soltouEm:0, ac:null};
+  const maximo = ()=>Math.max(0, op.total()-1);
+  const borracha = p=>{ const m=maximo();
+    return p<0 ? p*0.35 : p>m ? m+(p-m)*0.35 : p; };
+  function quadro(t){
+    st.raf = 0;
+    const dt = clampF((t-st.ultimo)/1000, 0.001, 0.05); st.ultimo = t;
+    if (!st.arrastando){
+      const k = REDUZIR_MOV ? 160 : 115, c = REDUZIR_MOV ? 26 : 17.5;
+      const acc = k*(st.alvo-st.pos) - c*st.vel;
+      st.vel += acc*dt; st.pos += st.vel*dt;
+      if (Math.abs(st.alvo-st.pos) < 0.0006 && Math.abs(st.vel) < 0.004){
+        st.pos = st.alvo; st.vel = 0;
+      }
+    }
+    op.render(st.pos, st.vel, dt);
+    const balancando = op.ativoExtra ? op.ativoExtra() : false;
+    if (st.arrastando || st.pos !== st.alvo || st.vel !== 0 || balancando)
+      st.raf = requestAnimationFrame(quadro);
+    else if (op.aoAssentar) op.aoAssentar(Math.round(st.pos));
+  }
+  function acordar(){
+    if (!st.raf){ st.ultimo = performance.now(); st.raf = requestAnimationFrame(quadro); }
+  }
+  function irPara(i){
+    st.alvo = clampF(Math.round(i), 0, maximo()); acordar();
+  }
+  function anexar(el, pxPorItem){
+    st.ac = new AbortController();
+    const sinal = {signal: st.ac.signal};
+    el.addEventListener("pointerdown", e=>{
+      if (e.button !== undefined && e.button > 0) return;
+      st.arrastando = true; st.ponteiro = e.pointerId;
+      st.inicioX = e.clientX; st.inicioPos = st.pos; st.moveu = 0;
+      st.vel = 0; st.amostras = [{t:performance.now(), pos:st.pos}];
+      try{ el.setPointerCapture(e.pointerId); }catch(_){}
+      acordar();
+    }, sinal);
+    el.addEventListener("pointermove", e=>{
+      if (!st.arrastando || e.pointerId !== st.ponteiro) return;
+      const dx = e.clientX - st.inicioX;
+      st.moveu = Math.max(st.moveu, Math.abs(dx));
+      st.pos = borracha(st.inicioPos - dx/pxPorItem());
+      const agora = performance.now();
+      st.amostras.push({t:agora, pos:st.pos});
+      while (st.amostras.length > 2 && agora-st.amostras[0].t > 110) st.amostras.shift();
+      const velha = st.amostras[0], dtv = (agora-velha.t)/1000;
+      st.vel = dtv > 0.01 ? (st.pos-velha.pos)/dtv : 0;
+      acordar();
+    }, sinal);
+    const soltar = e=>{
+      if (!st.arrastando || (e.pointerId !== undefined && e.pointerId !== st.ponteiro)) return;
+      st.arrastando = false; st.ponteiro = null; st.soltouEm = performance.now();
+      /* momento: projeta onde o gesto pararia e assenta no mais próximo */
+      const projecao = REDUZIR_MOV ? st.pos : st.pos + clampF(st.vel,-6,6)*0.30;
+      st.alvo = clampF(Math.round(projecao), 0, maximo());
+      acordar();
+    };
+    el.addEventListener("pointerup", soltar, sinal);
+    el.addEventListener("pointercancel", soltar, sinal);
+    /* clique depois de arrastar não abre nada */
+    el.addEventListener("click", e=>{
+      if (st.moveu > 7 && performance.now()-st.soltouEm < 350){
+        e.preventDefault(); e.stopPropagation(); st.moveu = 0;
+      }
+    }, {capture:true, signal:st.ac.signal});
+    let travaRoda = 0;
+    el.addEventListener("wheel", e=>{
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (Math.abs(delta) < 6) return;
+      e.preventDefault();
+      const agora = performance.now();
+      if (agora-travaRoda < 320) return;
+      travaRoda = agora;
+      irPara(Math.round(st.alvo) + (delta > 0 ? 1 : -1));
+    }, {passive:false, signal:st.ac.signal});
+  }
+  function destruir(){
+    if (st.raf) cancelAnimationFrame(st.raf);
+    if (st.ac) st.ac.abort();
+    st.raf = 0;
+  }
+  return {st, irPara, anexar, destruir, acordar,
+    get pos(){ return st.pos; }, get alvo(){ return st.alvo; }};
+}
+
+/* Balanço pendular no cabide: origem no gancho, inércia conforme a
+   velocidade do arrasto, atraso por peça e amortecimento até parar. */
+function criarPendulos(n){
+  const ang = new Array(n).fill(0), velA = new Array(n).fill(0);
+  let velAnterior = 0;
+  return {
+    angulos: ang,
+    ativo(){ return ang.some((a,i)=>Math.abs(a) > 0.02 || Math.abs(velA[i]) > 0.05); },
+    passo(dt, velPos, pos){
+      if (REDUZIR_MOV){ ang.fill(0); velA.fill(0); velAnterior = velPos; return; }
+      const accPos = dt > 0 ? (velPos-velAnterior)/dt : 0;
+      velAnterior = velPos;
+      const alvoBase = clampF(clampF(-velPos*3.4, -11, 11) + clampF(-accPos*0.3, -5, 5), -14, 14);
+      for (let i=0;i<n;i++){
+        const dist = Math.abs(i-pos);
+        const alvo = alvoBase * clampF(1.15-dist*0.16, 0.35, 1.15);
+        const k = 30 + (i%3)*5 - Math.min(8, dist*2);   /* atraso dos vizinhos */
+        const acc = k*(alvo-ang[i]) - 4.2*velA[i];
+        velA[i] += acc*dt; ang[i] += velA[i]*dt;
+        if (Math.abs(ang[i]) < 0.01 && Math.abs(velA[i]) < 0.02){ ang[i]=0; velA[i]=0; }
+      }
+    }
+  };
+}
+
+/* ===== TECIDO EM FAIXAS (pano de verdade, não placa rígida) =====
+   A peça — desenho SVG OU foto real do cliente — é fatiada em
+   faixas horizontais desenhadas em canvas. Cada faixa tem mola
+   própria: o topo preso no cabide quase não move, a barra balança
+   mais e com atraso de fase crescente conforme a altura. Arrastar
+   rápido faz o tecido "arrastar atrás" (lag), formar curva em S e
+   assentar ondulando até parar, como roupa real em movimento.
+   Girar a peça inteira como corpo duro está ERRADO neste modelo.
+   Celular fraco: menos faixas, deformação nunca desligada. */
+const FAIXAS_TECIDO = APARELHO_FRACO ? 12 : 20;
+function ondaTecido(n){
+  const x = new Float64Array(n), v = new Float64Array(n);
+  let alvo = 0;
+  return {
+    x, v,
+    get alvo(){ return alvo; },
+    impulso(forca){ for (let i=0;i<n;i++) v[i] += forca*Math.pow(i/(n-1),1.7); },
+    ativo(){
+      if (Math.abs(alvo) > 0.08) return true;
+      for (let i=0;i<n;i++) if (Math.abs(x[i]) > 0.05 || Math.abs(v[i]) > 0.6) return true;
+      return false;
+    },
+    passo(dt, drive){
+      alvo = REDUZIR_MOV ? drive*0.15 : drive;
+      let restante = clampF(dt, 0.001, 0.05);
+      while (restante > 0){
+        const h = Math.min(restante, 0.008); restante -= h;
+        for (let i=1;i<n;i++){
+          const f = i/(n-1);
+          const k = 170*Math.pow(20/170, f);        /* topo duro/rápido, barra mole/lenta */
+          const c = 2*(0.26+0.18*f)*Math.sqrt(k);   /* pouco amortecido: ondula e assenta */
+          const meta = alvo*Math.pow(f, 1.7);       /* topo ~0, barra máxima */
+          v[i] += (k*(meta-x[i]) - c*v[i])*h;
+          x[i] += v[i]*h;
+        }
+        x[0] = 0; v[0] = 0;                          /* preso no cabide */
+      }
+    }
+  };
+}
+/* Drive do tecido a partir do arrasto: velocidade + aceleração.
+   Arrastou pra direita (vel<0), a barra fica pra trás (esquerda). */
+function driveTecido(vel, acc){
+  return clampF(clampF(vel*30, -66, 66) + clampF(acc*5, -34, 34), -78, 78);
+}
+/* Troca o svg/img da peça por canvas fatiado, mesmo tamanho/posição.
+   Foto real entra igual (drawImage por faixa, recorte cover);
+   SVG é rasterizado uma vez. Sombra acompanha a deformação. */
+function aplicarTecido(el, op){
+  op = op || {};
+  const fonte = el.querySelector(op.fonte || "svg,img");
+  if (!fonte) return null;
+  /* esconde o original JÁ, antes da rasterização: sem piscar a
+     peça dura e sem depender de dimensionar() dar certo no onload
+     (era o bug das duas camisas: canvas desenhando + svg visível).
+     ATENÇÃO: o clone pra rasterizar tem que ir SEM essa ocultação,
+     senão o raster nasce transparente (bug da arara vazia, 31/12) */
+  fonte.classList.add("tecido-fonte");
+  fonte.style.visibility = "hidden";
+  const ehFoto = fonte.tagName === "IMG";
+  const canvas = document.createElement("canvas");
+  canvas.className = "tecido-canvas";
+  canvas.setAttribute("aria-hidden", "true");
+  if (op.sombra) canvas.style.filter = op.sombra;
+  fonte.after(canvas); /* canvas entra já; o original já está oculto */
+  const onda = ondaTecido(FAIXAS_TECIDO);
+  if (op.impulso) onda.impulso(op.impulso);
+  let img = null, pronto = false, desenhado = false;
+  let dimensionado = false, falhou = false, verificado = false;
+  let cssW = 0, cssH = 0, vigia = 0, tentativasVigia = 0;
+  /* peça NUNCA some: se o canvas não desenhar de verdade, o
+     original volta visível e o tecido desliga nesta peça */
+  function restaurarOriginal(){
+    if (falhou) return;
+    falhou = true; pronto = false;
+    clearTimeout(vigia);
+    canvas.remove();
+    fonte.classList.remove("tecido-fonte");
+    fonte.style.visibility = "";
+  }
+  function tamanhoFonte(){
+    /* svg NÃO tem offsetWidth/offsetHeight/offsetLeft (undefined):
+       era o outro metade do bug — dimensionar() sempre falhava
+       pra peça desenhada e o canvas ficava 300x150 sem posição */
+    if (!fonte.getClientRects().length) return [0,0]; /* ainda oculto (display:none) */
+    const cs = getComputedStyle(fonte);
+    let w = fonte.offsetWidth || parseFloat(cs.width) || 0;
+    let h = fonte.offsetHeight || parseFloat(cs.height) || 0;
+    if ((!w || !h) && el.clientWidth){
+      w = w || el.clientWidth;
+      const vb = fonte.viewBox && fonte.viewBox.baseVal;
+      const r = (vb && vb.width) ? vb.height/vb.width
+        : (fonte.naturalWidth ? fonte.naturalHeight/fonte.naturalWidth : 1.25);
+      h = h || w*r;
+    }
+    return [w,h];
+  }
+  function dimensionar(){
+    if (falhou) return false;
+    const [w,h] = tamanhoFonte();
+    if (!w || !h) return false;
+    cssW = w; cssH = h;
+    const dpr = Math.min(window.devicePixelRatio || 1, APARELHO_FRACO ? 1.25 : 2);
+    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+    canvas.style.width = w+"px"; canvas.style.height = h+"px";
+    canvas.style.left = (fonte.offsetLeft || 0)+"px";
+    canvas.style.top = (fonte.offsetTop || 0)+"px";
+    dimensionado = true;
+    return true;
+  }
+  function temPixel(){
+    try{
+      const ctx = canvas.getContext("2d");
+      const d = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      for (let i=3;i<d.length;i+=16) if (d[i] > 8) return true;
+      return false;
+    }catch(e){ return true; /* sem leitura, não derruba o tecido */ }
+  }
+  function desenhar(){
+    if (falhou || !pronto || !dimensionado || !canvas.width) return;
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    const escalaX = W/(cssW || W);
+    /* enquadramento: foto = cover (como o CSS), svg = meet */
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    if (!iw || !ih){ restaurarOriginal(); return; }
+    let sx=0, sy=0, sw=iw, sh=ih, dx=0, dy=0, dw=W, dh=H;
+    const rImg = iw/ih, rBox = W/H;
+    if (ehFoto){
+      if (rImg > rBox){ sw = ih*rBox; sx = (iw-sw)/2; }
+      else { sh = iw/rBox; sy = (ih-sh)/2; }
+    } else {
+      if (rImg > rBox){ dh = W/rImg; dy = (H-dh)/2; }
+      else { dw = H*rImg; dx = (W-dw)/2; }
+    }
+    ctx.clearRect(0, 0, W, H);
+    if (ehFoto && ctx.roundRect){ /* mantém os cantos arredondados da foto */
+      ctx.save(); ctx.beginPath();
+      ctx.roundRect(0, 0, W, H, 14*escalaX); ctx.clip();
+    }
+    const n = FAIXAS_TECIDO, alturaFaixa = dh/n;
+    for (let i=0;i<n;i++){
+      const f = i/(n-1);
+      const off = onda.x[i]*escalaX;
+      const inclina = i>0 ? (onda.x[i]-onda.x[i-1])*escalaX : 0;
+      const yDestino = dy + i*alturaFaixa + Math.abs(off)*0.05*f; /* barra desce um tico ao balançar */
+      ctx.save();
+      if (op.espelhar){ ctx.translate(W,0); ctx.scale(-1,1); }
+      ctx.drawImage(img,
+        sx, sy + sh*i/n, sw, sh/n + 1,
+        dx + off, yDestino, dw + inclina*0.35, alturaFaixa + 1.5);
+      /* dobra do pano: faixa inclinada ganha sombra/luz sutil */
+      const sombra = clampF(inclina*0.010, -0.16, 0.16);
+      if (Math.abs(sombra) > 0.008){
+        ctx.globalCompositeOperation = "source-atop";
+        ctx.fillStyle = sombra > 0 ? `rgba(0,0,0,${sombra})` : `rgba(255,255,255,${-sombra})`;
+        ctx.fillRect(dx + off - 2, yDestino, dw + 4, alturaFaixa + 1.5);
+      }
+      ctx.restore();
+    }
+    if (ehFoto && ctx.roundRect) ctx.restore();
+    desenhado = true;
+    if (!verificado){
+      verificado = true;
+      if (!temPixel()) restaurarOriginal(); /* raster transparente: original de volta */
+    }
+  }
+  /* vigia: em poucos segundos, ou o canvas desenhou pixel de
+     verdade, ou o original volta — sem caminho de peça invisível */
+  function vigiar(){
+    if (falhou || !canvas.isConnected) return;
+    if (desenhado && temPixel()) return;
+    if (!fonte.getClientRects().length && ++tentativasVigia < 12){
+      vigia = setTimeout(vigiar, 1500); return; /* ainda não entrou na tela */
+    }
+    if (pronto && dimensionar()){ desenhar(); if (!falhou && temPixel()) return; }
+    restaurarOriginal();
+  }
+  vigia = setTimeout(vigiar, 3000);
+  const im = new Image();
+  im.onload = ()=>{
+    if (falhou) return;
+    img = im; pronto = true;
+    if (dimensionar()) desenhar(); /* se falhar, passo()/vigia tentam de novo */
+  };
+  im.onerror = restaurarOriginal; /* sem raster: devolve o original, sem duplicar */
+  if (ehFoto) im.src = fonte.currentSrc || fonte.src;
+  else {
+    const clone = fonte.cloneNode(true);
+    clone.classList.remove("tecido-fonte");
+    clone.removeAttribute("style");
+    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    const vb = fonte.viewBox && fonte.viewBox.baseVal;
+    if (vb && vb.width){ clone.setAttribute("width", vb.width*2); clone.setAttribute("height", vb.height*2); }
+    im.src = "data:image/svg+xml;charset=utf-8," +
+      encodeURIComponent(new XMLSerializer().serializeToString(clone));
+  }
+  /* ===== DESINTEGRAÇÃO / RECONSTRUÇÃO EM PARTÍCULAS =====
+     A peça se desfaz no pigmento dela e se reconstrói com
+     movimento (pedido do você pelo nome, vídeo particle
+     disintegration): partículas amostradas da própria imagem
+     (foto do cliente ou desenho), cor real de cada ponto.
+     Transição é partícula; estado vivo continua tecido em
+     faixas dobrando ao arrastar. Celular fraco: menos
+     partículas, nunca desliga nem some com a peça. */
+  let animPart = 0, camadaPart = null;
+  function amostrarParticulas(){
+    if (!img || !dimensionado) return null;
+    const teto = APARELHO_FRACO ? 1100 : 2600;
+    let passoPx = APARELHO_FRACO ? 7 : 5;
+    const area = cssW*cssH;
+    while (area/(passoPx*passoPx) > teto*1.6) passoPx++;
+    const mini = document.createElement("canvas");
+    mini.width = Math.max(2, Math.round(cssW/passoPx));
+    mini.height = Math.max(2, Math.round(cssH/passoPx));
+    const mctx = mini.getContext("2d", {willReadFrequently:true});
+    /* mesmo enquadramento do desenhar(): foto cover, svg meet */
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    const rImg = iw/ih, rBox = cssW/cssH;
+    let sx=0, sy=0, sw=iw, sh=ih, dx=0, dy=0, dw=mini.width, dh=mini.height;
+    if (ehFoto){
+      if (rImg > rBox){ sw = ih*rBox; sx = (iw-sw)/2; }
+      else { sh = iw/rBox; sy = (ih-sh)/2; }
+    } else {
+      if (rImg > rBox){ dh = mini.width/rImg; dy = (mini.height-dh)/2; }
+      else { dw = mini.height*rImg; dx = (mini.width-dw)/2; }
+    }
+    mctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+    let dados;
+    try{ dados = mctx.getImageData(0,0,mini.width,mini.height).data; }
+    catch(e){ return null; }
+    const lista = [];
+    for (let y=0;y<mini.height;y++) for (let x=0;x<mini.width;x++){
+      const i = (y*mini.width+x)*4;
+      if (dados[i+3] < 40) continue;
+      lista.push({
+        x: x*passoPx, y: y*passoPx,
+        cor: `rgba(${dados[i]},${dados[i+1]},${dados[i+2]},${(dados[i+3]/255).toFixed(2)})`,
+        atraso: (x/mini.width)*0.38 + Math.random()*0.10,
+        dx: (Math.random()-0.28)*90, dy: -(24+Math.random()*80),
+        giro: (Math.random()-0.5)*2.4
+      });
+    }
+    return lista.length > 24 ? {lista, passoPx} : null;
+  }
+  function animarParticulas(modo, aoFim){
+    /* modo: "reconstruir" (partícula -> peça) ou "desintegrar" */
+    if (falhou || REDUZIR_MOV || !canvas.isConnected){ if (aoFim) aoFim(); return; }
+    if (!pronto || !dimensionado){
+      /* espera a imagem/layout sem esconder a peça */
+      let tent = 0;
+      const espera = setInterval(()=>{
+        if (falhou || !canvas.isConnected || ++tent > 18){
+          clearInterval(espera); if (aoFim) aoFim(); return;
+        }
+        if (pronto && (dimensionado || dimensionar())){
+          clearInterval(espera); animarParticulas(modo, aoFim);
+        }
+      }, 110);
+      return;
+    }
+    const amostra = amostrarParticulas();
+    if (!amostra){ canvas.style.opacity = ""; if (aoFim) aoFim(); return; }
+    if (animPart) cancelAnimationFrame(animPart);
+    if (camadaPart) camadaPart.remove();
+    const dpr = Math.min(window.devicePixelRatio || 1, APARELHO_FRACO ? 1.25 : 2);
+    camadaPart = document.createElement("canvas");
+    camadaPart.className = "tecido-canvas";
+    camadaPart.setAttribute("aria-hidden", "true");
+    camadaPart.width = Math.round(cssW*dpr); camadaPart.height = Math.round(cssH*dpr);
+    camadaPart.style.width = cssW+"px"; camadaPart.style.height = cssH+"px";
+    camadaPart.style.left = canvas.style.left; camadaPart.style.top = canvas.style.top;
+    camadaPart.style.zIndex = 5;
+    canvas.after(camadaPart);
+    const ctx = camadaPart.getContext("2d");
+    const {lista, passoPx} = amostra;
+    const dur = modo === "reconstruir" ? 820 : 640;
+    const inicio = performance.now();
+    const suave = t => 1-Math.pow(1-t, 3);
+    function quadro(agora){
+      const p = clampF((agora-inicio)/dur, 0, 1);
+      ctx.clearRect(0, 0, camadaPart.width, camadaPart.height);
+      ctx.save(); ctx.scale(dpr, dpr);
+      for (const pt of lista){
+        const t = clampF((p-pt.atraso)/0.52, 0, 1);
+        const e = suave(modo === "reconstruir" ? t : 1-t);
+        const x = pt.x + pt.dx*(1-e) + Math.sin(pt.giro + p*5)*3*(1-e);
+        const y = pt.y + pt.dy*(1-e);
+        ctx.globalAlpha = modo === "reconstruir" ? Math.min(1, t*2.2) : 1-t*0.9;
+        ctx.fillStyle = pt.cor;
+        const tam = passoPx*(0.75+0.45*(1-e));
+        ctx.fillRect(x, y, tam, tam);
+      }
+      ctx.restore(); ctx.globalAlpha = 1;
+      /* a peça materializa conforme o pigmento pousa (e some
+         conforme ele voa, na desintegração) */
+      canvas.style.opacity = modo === "reconstruir"
+        ? String(clampF((p-0.30)/0.62, 0, 1))
+        : String(clampF(1-p/0.45, 0, 1));
+      if (p < 1){ animPart = requestAnimationFrame(quadro); return; }
+      animPart = 0;
+      camadaPart.remove(); camadaPart = null;
+      canvas.style.opacity = modo === "reconstruir" ? "" : "0";
+      if (aoFim) aoFim();
+    }
+    animPart = requestAnimationFrame(quadro);
+    /* trava: se o rAF travar (aba oculta etc.), a peça volta
+       inteira — opacidade nunca fica presa no meio */
+    const camadaDestaVez = camadaPart;
+    setTimeout(()=>{
+      if (camadaPart === camadaDestaVez && animPart){
+        cancelAnimationFrame(animPart); animPart = 0;
+        camadaPart.remove(); camadaPart = null;
+        canvas.style.opacity = modo === "reconstruir" ? "" : "0";
+        if (aoFim) aoFim();
+      }
+    }, dur+900);
+  }
+  const aoRedimensionar = ()=>{ if (!falhou && canvas.isConnected && dimensionar()) desenhar(); };
+  window.addEventListener("resize", aoRedimensionar);
+  return {
+    ativo: ()=>!falhou && pronto && (onda.ativo() || !desenhado),
+    impulso: f=>onda.impulso(f),
+    passo(dt, drive, deformar){
+      if (falhou || !pronto) return;
+      if (!dimensionado && !dimensionar()) return; /* ainda sem layout: tenta no próximo frame; vigia garante o original se nunca der */
+      if (deformar === false && !onda.ativo()){ if (!desenhado) desenhar(); return; }
+      onda.passo(dt || 0.016, drive || 0);
+      desenhar();
+    },
+    redesenhar(){ if (dimensionar()) desenhar(); },
+    reconstruir(){ animarParticulas("reconstruir"); },
+    desintegrar(aoFim){ animarParticulas("desintegrar", aoFim); }
+  };
+}
+/* Loop da vista isolada: tecido vivo enquanto aberta (brisa leve),
+   impulso ao virar frente/costas ou trocar de peça. */
+function criarLoopIso(aberto){
+  let tecido = null, drive = 0, raf = 0, ultimo = 0;
+  function quadro(t){
+    raf = 0;
+    if (!aberto() || !tecido) return;
+    const dt = clampF((t-ultimo)/1000, 0.001, 0.05); ultimo = t;
+    drive *= Math.pow(0.10, dt);
+    const brisa = REDUZIR_MOV ? 0.3 : Math.sin(t/850)*2.4;
+    tecido.passo(dt, drive + brisa);
+    raf = requestAnimationFrame(quadro);
+  }
+  function acordar(){
+    if (!raf && tecido){ ultimo = performance.now(); raf = requestAnimationFrame(quadro); }
+  }
+  return {
+    ligar(t){ tecido = t; acordar(); },
+    impulso(v){ drive = clampF(drive + v, -84, 84); acordar(); }
+  };
+}
+
+
+/* ===== DADOS (no site real: preços/peças reais do cliente) ===== */
+const money = v => "$" + v.toFixed(2);
+const LOOKS = [
+  {name:"Morning Run", skin:"#c98d64", hair:"#241a12", top:"#e8e2d6", bottom:"#2b2e35", shoe:"#f2f2f2", accent:"#c8452c",
+   pieces:[["Overshirt de linho",129],["Calça reta preta",149],["Tênis LUKA 5",149]]},
+  {name:"Gallery Opening", skin:"#8a5a3b", hair:"#0e0c0a", top:"#17181c", bottom:"#17181c", shoe:"#111111", accent:"#d8c9a3",
+   pieces:[["Blazer slim preto",289],["Calça alfaiataria",179],["Sapato couro fosco",219]]},
+  {name:"Studio Day", skin:"#e0ac82", hair:"#4a2f1d", top:"#b7c4ce", bottom:"#e6e1d8", shoe:"#ffffff", accent:"#31556e",
+   pieces:[["Camisa oxford azul",119],["Short de sarja",89],["Tênis court branco",139]]},
+  {name:"Night Market", skin:"#a06a42", hair:"#17110c", top:"#5c2e2e", bottom:"#23262d", shoe:"#e8e2d6", accent:"#d9a441",
+   pieces:[["Jaqueta vinho",249],["Jeans escuro",159],["Bota urbana",199]]},
+  {name:"Coast Walk", skin:"#d99e73", hair:"#6b4a2a", top:"#f0ead9", bottom:"#7d8b74", shoe:"#f5f0e6", accent:"#b5651d",
+   pieces:[["Tricô areia",169],["Calça cargo oliva",149],["Tênis retro creme",129]]},
+  {name:"Studio Day II", skin:"#7c4f30", hair:"#0c0a09", top:"#dcd6cc", bottom:"#3a3f47", shoe:"#222222", accent:"#8c2f39",
+   pieces:[["Moletom pesado",139],["Calça grafite",129],["Tênis runner preto",159]]}
+];
+const BUNDLE_OFF = 0.10; /* desconto confirmado com o cliente */
+const PRODUCTS = [
+  ["LUKA 5",149,"#f2f0ec","#c8452c"],["COURT 2",139,"#ffffff","#31556e"],
+  ["RUNNER X",159,"#22252b","#d9a441"],["RETRO 84",129,"#e9dfc9","#7d8b74"],
+  ["AIR FORM",179,"#dfe5ea","#111111"],["STREET LOW",119,"#3a3f47","#e8e2d6"],
+  ["TRAIL GTX",199,"#5c4a36","#c8b28a"]
+].map(p=>({name:p[0],price:p[1],body:p[2],accent:p[3]}));
+const SIZES = [40,41,42,43,44,45,46];
+
+/* ===== FIGURAS SVG (FOTO REAL recortada entra no lugar) ===== */
+function figureSVG(l){
+  return `<svg viewBox="0 0 200 460" aria-hidden="true">
+    <ellipse cx="100" cy="52" rx="21" ry="26" fill="${l.skin}"/>
+    <path d="M78 46 Q80 18 100 16 Q122 18 123 48 Q112 34 100 34 Q87 34 78 46Z" fill="${l.hair}"/>
+    <rect x="92" y="74" width="16" height="18" fill="${l.skin}"/>
+    <path d="M64 96 Q100 84 136 96 L146 208 L118 214 L116 150 L114 214 L86 214 L84 150 L82 214 L54 208Z" fill="${l.top}"/>
+    <path d="M84 150 L116 150 L114 214 L86 214Z" fill="${l.accent}" opacity=".85"/>
+    <path d="M58 104 L40 206 Q39 218 50 219 L60 214 L70 130Z" fill="${l.top}"/>
+    <path d="M142 104 L160 206 Q161 218 150 219 L140 214 L130 130Z" fill="${l.top}"/>
+    <circle cx="50" cy="226" r="8" fill="${l.skin}"/><circle cx="150" cy="226" r="8" fill="${l.skin}"/>
+    <path d="M82 214 L118 214 L122 404 L104 404 L100 268 L96 404 L78 404Z" fill="${l.bottom}"/>
+    <path d="M70 404 L98 404 L100 420 L64 420 Q62 408 70 404Z" fill="${l.shoe}"/>
+    <path d="M102 404 L130 404 Q138 408 136 420 L100 420Z" fill="${l.shoe}"/>
+  </svg>`;
+}
+function shoeSVG(p){
+  return `<svg viewBox="0 0 340 150" aria-hidden="true">
+    <path d="M18 108 Q14 84 44 78 L96 66 Q128 34 168 30 L196 30 Q214 30 226 46 L252 74 Q300 84 322 96 Q330 104 326 112 L324 118 L20 118Z" fill="${p.body}"/>
+    <path d="M96 66 Q128 34 168 30 L196 30 Q214 30 226 46 L238 60 Q180 74 118 78Z" fill="${p.accent}" opacity=".9"/>
+    <path d="M14 118 L326 118 L324 134 Q322 140 312 140 L30 140 Q16 140 14 128Z" fill="#ffffff"/>
+    <path d="M14 128 L325 128" stroke="${p.accent}" stroke-width="5"/>
+    <g stroke="#111" stroke-width="4" stroke-linecap="round" opacity=".55">
+      <line x1="150" y1="52" x2="176" y2="64"/><line x1="168" y1="44" x2="194" y2="56"/>
+      <line x1="186" y1="38" x2="210" y2="50"/></g>
+    <path d="M44 78 Q90 96 150 100 L322 104" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="3"/>
+  </svg>`;
+}
+function pieceThumb(color){
+  return `<svg viewBox="0 0 60 76" aria-hidden="true"><path d="M18 14 L30 8 L42 14 L52 26 L44 34 L44 68 L16 68 L16 34 L8 26Z" fill="${color}"/></svg>`;
+}
+
+/* ===== CARROSSEL DE LOOKS ===== */
+let lookIdx = 2;
+const carousel = document.getElementById("carousel");
+LOOKS.forEach((l,i)=>{
+  const d=document.createElement("div"); d.className="look"; d.dataset.i=i;
+  d.innerHTML = `<div class="shadow"></div>` + figureSVG(l); /* FOTO REAL do modelo recortado */
+  d.setAttribute("role","button"); d.setAttribute("tabindex","0");
+  d.setAttribute("aria-label","Look "+(i+1)+" "+l.name);
+  d.addEventListener("click",()=>{ i===lookIdx ? openIsolated() : fisicaLooks.irPara(i); });
+  d.addEventListener("keydown",e=>{ if(e.key==="Enter") i===lookIdx?openIsolated():fisicaLooks.irPara(i); });
+  carousel.appendChild(d);
+});
+/* tecido em faixas na figura: roupa do look ondula ao arrastar */
+const tecidosLooks = [...carousel.children].map((el,i)=>aplicarTecido(el,{impulso:20+i*6}));
+const ticks=document.getElementById("rulerTicks");
+LOOKS.forEach((l,i)=>{ const s=document.createElement("span"); s.textContent=String(i+1).padStart(2,"0"); ticks.appendChild(s); });
+
+/* Carrossel físico: arrasto 1:1, blur/escala/opacity contínuos pela
+   distância ao centro, momento + snap. Painel e régua acompanham o
+   look mais próximo do centro; a régua anda contínua com o dedo. */
+let velAntLooks = 0;
+function renderCarousel(pos, vel, dt){
+  const esp = clampF(carousel.clientWidth*0.30, 150, 225);
+  const accLooks = dt ? ((vel||0)-velAntLooks)/dt : 0; velAntLooks = vel || 0;
+  const driveLooks = driveTecido(vel || 0, accLooks)*0.62; /* modelo: pano mais contido */
+  [...carousel.children].forEach((el,i)=>{
+    const off=i-pos, a=Math.abs(off);
+    el.style.transform=
+      `translateX(calc(-50% + ${off*esp}px)) translateY(${(a*a*7).toFixed(1)}px) scale(${clampF(1-a*0.14,0.55,1).toFixed(3)})`;
+    el.style.filter=a<0.03?"none":`blur(${(Math.min(9,a*3.4)*FATOR_BLUR).toFixed(2)}px)`;
+    el.style.opacity=clampF(1-a*0.31,0.24,1).toFixed(3);
+    el.style.zIndex=20-Math.round(a*3);
+    if (tecidosLooks[i]) tecidosLooks[i].passo(dt || 0.016,
+      driveLooks*clampF(1.1-a*0.3, 0.25, 1.1), a < 2.3);
+  });
+  document.getElementById("rulerFill").style.width=
+    (clampF(pos,0,LOOKS.length-1)/(LOOKS.length-1)*100)+"%";
+  const perto=clampF(Math.round(pos),0,LOOKS.length-1);
+  if(perto!==lookIdx){
+    lookIdx=perto;
+    [...ticks.children].forEach((tk,i)=>tk.innerHTML=
+      i===lookIdx?`<b>${String(i+1).padStart(2,"0")}</b>`:String(i+1).padStart(2,"0"));
+    document.getElementById("activeName").textContent=
+      String(lookIdx+1).padStart(2,"0")+"  "+LOOKS[lookIdx].name;
+    renderPanel();
+  }
+}
+const fisicaLooks = criarArrastoFisico({
+  total:()=>LOOKS.length, inicial:lookIdx, render:renderCarousel,
+  ativoExtra:()=>tecidosLooks.some(t=>t && t.ativo())
+});
+fisicaLooks.anexar(carousel, ()=>clampF(carousel.clientWidth*0.30,150,225));
+function setLook(i){ fisicaLooks.irPara(i); }
+document.getElementById("prevLook").onclick=()=>setLook(Math.round(fisicaLooks.alvo)-1);
+document.getElementById("nextLook").onclick=()=>setLook(Math.round(fisicaLooks.alvo)+1);
+/* cursor VIEW seguindo o mouse com atraso suave (lerp) */
+const cursor=document.getElementById("cursorView");
+let curX=0,curY=0,curTX=0,curTY=0,curOn=false,curRaf=0,curEscala=0.6;
+function cursorQuadro(){
+  curRaf=0;
+  curX+=(curTX-curX)*0.20; curY+=(curTY-curY)*0.20;
+  curEscala+=((curOn?1:0.6)-curEscala)*0.22;
+  cursor.style.transform=
+    `translate(${curX}px,${curY}px) translate(-50%,-50%) scale(${curEscala.toFixed(3)})`;
+  if(Math.abs(curTX-curX)>0.4||Math.abs(curTY-curY)>0.4||Math.abs(curEscala-(curOn?1:0.6))>0.01)
+    curRaf=requestAnimationFrame(cursorQuadro);
+}
+carousel.addEventListener("pointermove",e=>{
+  curTX=e.clientX; curTY=e.clientY;
+  if(!curOn){ curX=curTX; curY=curTY; }
+  curOn = e.pointerType==="mouse" && !!e.target.closest(".look");
+  cursor.style.opacity = curOn ? "1" : "0";
+  if(!curRaf) curRaf=requestAnimationFrame(cursorQuadro);
+});
+carousel.addEventListener("pointerleave",()=>{
+  curOn=false; cursor.style.opacity="0";
+  if(!curRaf) curRaf=requestAnimationFrame(cursorQuadro);
+});
+
+/* ===== PAINEL + BUNDLE ===== */
+const pieceList=document.getElementById("pieceList");
+function renderPanel(){
+  const l=LOOKS[lookIdx], colors=[l.top,l.bottom,l.shoe];
+  document.getElementById("pieceCount").textContent=l.pieces.length+" PIECES";
+  pieceList.innerHTML="";
+  l.pieces.forEach((p,i)=>{
+    const row=document.createElement("div"); row.className="piece"; row.id="piece"+i;
+    row.innerHTML=`<div class="thumb">${pieceThumb(colors[i])}</div>
+      <div><div class="nm">${p[0]}</div><div class="pr">${money(p[1])}</div></div>
+      <button class="add" aria-label="Adicionar ${p[0]}">+</button>`;
+    row.querySelector(".add").onclick=e=>{
+      e.currentTarget.classList.toggle("added");
+      e.currentTarget.textContent=e.currentTarget.classList.contains("added")?"✓":"+";
+    };
+    pieceList.appendChild(row);
+  });
+  const total=l.pieces.reduce((s,p)=>s+p[1],0);
+  document.getElementById("bundleTitle").textContent=
+    `Complete the look — Bundle all ${l.pieces.length} and save ${BUNDLE_OFF*100}%`;
+  document.getElementById("bundleOld").textContent=money(total);
+  document.getElementById("bundleNew").textContent=money(total*(1-BUNDLE_OFF));
+}
+document.getElementById("addLook").onclick=e=>{
+  e.currentTarget.textContent="Added to bag ✓";
+  setTimeout(()=>e.currentTarget.textContent="Add full look to bag →",1800);
+};
+
+/* ===== LOOK ISOLADO + PINS ===== */
+const isolated=document.getElementById("isolated");
+const loopIsoLook = criarLoopIso(()=>isolated.classList.contains("on"));
+const PIN_POS=[[50,30],[50,58],[42,88]]; /* posição da peça no corpo (%) */
+function openIsolated(){
+  const l=LOOKS[lookIdx];
+  document.getElementById("isoTitle").innerHTML=
+    `<b>LOOK ${String(lookIdx+1).padStart(2,"0")}</b> / ${l.name}`;
+  const ghosts=document.getElementById("isoGhosts"); ghosts.innerHTML="";
+  LOOKS.forEach((g,i)=>{ if(i===lookIdx) return;
+    const d=document.createElement("div"); d.className="ghost";
+    d.style.left=`calc(50% + ${(i-lookIdx)*230}px - 100px)`;
+    d.innerHTML=figureSVG(g); ghosts.appendChild(d);
+  });
+  const main=document.getElementById("isoMain");
+  main.innerHTML=figureSVG(l); /* FOTO REAL do modelo recortado */
+  loopIsoLook.ligar(aplicarTecido(main,{impulso:26}));
+  l.pieces.forEach((p,i)=>{
+    const pin=document.createElement("button"); pin.className="pin"; pin.textContent=i+1;
+    pin.style.left=PIN_POS[i][0]+"%"; pin.style.top=PIN_POS[i][1]+"%";
+    pin.setAttribute("aria-label","Peça "+(i+1)+": "+p[0]);
+    const hot=on=>{
+      pin.classList.toggle("hot",on);
+      const row=document.getElementById("piece"+i);
+      if(row) row.classList.toggle("hot",on);
+    };
+    pin.addEventListener("pointerenter",()=>hot(true));
+    pin.addEventListener("pointerleave",()=>hot(false));
+    pin.addEventListener("click",()=>hot(true));
+    main.appendChild(pin);
+  });
+  isolated.classList.add("on"); isolated.setAttribute("aria-hidden","false");
+}
+function closeIsolated(){ isolated.classList.remove("on"); isolated.setAttribute("aria-hidden","true"); }
+document.getElementById("isoClose").onclick=closeIsolated;
+
+/* ===== RODA DE PRODUTO (drag) ===== */
+let wheelIdx=1;
+const wheelStage=document.getElementById("wheelStage");
+PRODUCTS.forEach((p,i)=>{
+  const d=document.createElement("div"); d.className="shoeItem";
+  d.innerHTML=shoeSVG(p); /* FOTO REAL do produto recortado */
+  d.setAttribute("role","button"); d.setAttribute("tabindex","0");
+  d.setAttribute("aria-label",p.name+" — ver detalhes");
+  d.addEventListener("click",()=>{ i===wheelIdx ? openModal() : fisicaRoda.irPara(i); });
+  d.addEventListener("keydown",e=>{ if(e.key==="Enter") i===wheelIdx?openModal():fisicaRoda.irPara(i); });
+  wheelStage.appendChild(d);
+});
+/* Roda em arco diagonal: arrasto contínuo, tamanho/blur pela
+   distância ao centro, momento + snap, nome/preço do central. */
+function renderWheel(pos){
+  const esp=clampF(wheelStage.clientWidth*0.42,170,258);
+  [...wheelStage.children].forEach((el,i)=>{
+    const off=i-pos, a=Math.abs(off);
+    const x=off*esp, y=a*a*24-16, rot=clampF(off*13,-38,38), sc=clampF(1-a*0.2,0.4,1);
+    el.style.transform=
+      `translate(calc(-50% + ${x.toFixed(1)}px),calc(-50% + ${y.toFixed(1)}px)) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+    el.style.filter=a<0.03?"none":`blur(${(Math.min(8,a*3.2)*FATOR_BLUR).toFixed(2)}px)`;
+    el.style.opacity=clampF(1-a*0.35,0.14,1).toFixed(3);
+    el.style.zIndex=20-Math.round(a*2);
+  });
+  const perto=clampF(Math.round(pos),0,PRODUCTS.length-1);
+  if(perto!==wheelIdx){
+    wheelIdx=perto;
+    const p=PRODUCTS[wheelIdx];
+    document.getElementById("wheelName").textContent=p.name;
+    document.getElementById("wheelPrice").textContent=money(p.price);
+    document.getElementById("wheelCounter").textContent=
+      String(wheelIdx+1).padStart(2,"0")+" / "+String(PRODUCTS.length).padStart(2,"0");
+  }
+}
+const fisicaRoda = criarArrastoFisico({
+  total:()=>PRODUCTS.length, inicial:wheelIdx, render:renderWheel
+});
+fisicaRoda.anexar(wheelStage, ()=>clampF(wheelStage.clientWidth*0.42,170,258));
+function setWheel(i,animate=true){
+  if(!animate){ fisicaRoda.st.pos=i; fisicaRoda.st.vel=0; }
+  fisicaRoda.irPara(i);
+}
+
+/* tamanhos (roda e modal compartilham a seleção) */
+let selSize=null;
+function renderSizes(elId){
+  const box=document.getElementById(elId); box.innerHTML="";
+  SIZES.forEach(s=>{
+    const b=document.createElement("button"); b.textContent=s;
+    if(s===selSize) b.className="sel";
+    b.onclick=()=>{ selSize=s; renderSizes("wheelSizes"); renderSizes("modalSizes"); renderModalCta(); };
+    box.appendChild(b);
+  });
+}
+function renderModalCta(){
+  document.getElementById("modalCta").textContent=
+    selSize ? `Add to bag — size ${selSize}` : "Select a size";
+}
+
+/* ===== MODAL DE PRODUTO ===== */
+const modal=document.getElementById("modal");
+function renderModal(morph){
+  const p=PRODUCTS[wheelIdx], wrap=document.getElementById("modalShoe");
+  const paint=()=>{
+    wrap.innerHTML=shoeSVG(p); /* FOTO REAL do produto recortado */
+    wrap.classList.remove("morph");
+  };
+  if(morph){ wrap.classList.add("morph"); setTimeout(paint,240); } else paint();
+  document.getElementById("modalName").textContent=p.name;
+  document.getElementById("modalPrice").textContent=money(p.price);
+  document.getElementById("modalCounter").textContent=
+    String(wheelIdx+1).padStart(2,"0")+" / "+String(PRODUCTS.length).padStart(2,"0");
+  const thumbs=document.getElementById("modalThumbs"); thumbs.innerHTML="";
+  PRODUCTS.forEach((t,i)=>{
+    const b=document.createElement("button");
+    if(i===wheelIdx) b.className="sel";
+    b.innerHTML=shoeSVG(t); b.setAttribute("aria-label",t.name);
+    b.onclick=()=>{ setWheel(i,false); renderModal(true); };
+    thumbs.appendChild(b);
+  });
+  renderSizes("modalSizes"); renderModalCta();
+}
+function openModal(){ renderModal(false); modal.classList.add("on"); modal.setAttribute("aria-hidden","false"); }
+function closeModal(){ modal.classList.remove("on"); modal.setAttribute("aria-hidden","true"); }
+document.getElementById("wheelDetails").onclick=openModal;
+wheelStage.addEventListener("dblclick",openModal);
+document.getElementById("modalClose").onclick=closeModal;
+let modalX=null;
+modal.addEventListener("pointerdown",e=>{ modalX=e.clientX; });
+modal.addEventListener("pointerup",e=>{
+  if(modalX===null) return; const dx=e.clientX-modalX; modalX=null;
+  if(Math.abs(dx)>56){ setWheel(wheelIdx+(dx<0?1:-1),false); renderModal(true); }
+});
+document.getElementById("modalPrev").onclick=()=>{ setWheel(wheelIdx-1,false); renderModal(true); };
+document.getElementById("modalNext").onclick=()=>{ setWheel(wheelIdx+1,false); renderModal(true); };
+document.getElementById("modalCta").onclick=e=>{
+  if(!selSize) return;
+  e.currentTarget.textContent="Added to bag ✓";
+  setTimeout(renderModalCta,1800);
+};
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){ closeModal(); closeIsolated(); }
+  if(modal.classList.contains("on")){
+    if(e.key==="ArrowRight") document.getElementById("modalNext").click();
+    if(e.key==="ArrowLeft") document.getElementById("modalPrev").click();
+  } else if(!isolated.classList.contains("on")){
+    if(e.key==="ArrowRight") setLook(lookIdx+1);
+    if(e.key==="ArrowLeft") setLook(lookIdx-1);
+  }
+});
+
+/* ===== INICIALIZAÇÃO ===== */
+document.getElementById("activeName").textContent=
+  String(lookIdx+1).padStart(2,"0")+"  "+LOOKS[lookIdx].name;
+[...ticks.children].forEach((tk,i)=>tk.innerHTML=
+  i===lookIdx?`<b>${String(i+1).padStart(2,"0")}</b>`:String(i+1).padStart(2,"0"));
+document.getElementById("wheelName").textContent=PRODUCTS[wheelIdx].name;
+document.getElementById("wheelPrice").textContent=money(PRODUCTS[wheelIdx].price);
+document.getElementById("wheelCounter").textContent=
+  String(wheelIdx+1).padStart(2,"0")+" / "+String(PRODUCTS.length).padStart(2,"0");
+fisicaLooks.acordar(); renderPanel(); fisicaRoda.acordar(); renderSizes("wheelSizes");
+</script>
+</body>
+</html>

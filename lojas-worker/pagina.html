@@ -1,0 +1,144 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Loja</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{background:var(--bg,#faf9f7);color:var(--ink,#141414)}
+header{padding:34px 20px 8px;text-align:center}
+header h1{font-size:clamp(30px,7vw,52px);font-weight:250;letter-spacing:-.02em}
+header p{color:#777;margin-top:6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:16px}
+.chip{border:1px solid #ddd;border-radius:999px;padding:9px 16px;background:transparent;font-weight:600;min-height:44px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--accent,#111);color:#fff}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:16px;padding:8px 20px 120px;max-width:1080px;margin:0 auto}
+.card{background:#fff;border:1px solid #e4e0da;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.foto{aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;background:#eef1f4;overflow:hidden}
+.foto img{width:100%;height:100%;object-fit:cover}
+.foto img.rec{object-fit:contain;padding:10px}
+.info{padding:14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.info small{color:#777}
+.preco{font-size:18px;font-weight:700;margin-top:auto;padding-top:8px}
+.add{margin:0 14px 14px;background:var(--accent,#111);color:#fff;border:0;border-radius:999px;padding:13px;font-weight:700;min-height:48px;cursor:pointer}
+.add:disabled{opacity:.45}
+.barra{position:sticky;bottom:0;background:rgba(17,17,17,.95);color:#fff;padding:14px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.barra b{margin-right:auto}.barra button{background:#fff;border:0;border-radius:999px;padding:12px 20px;font-weight:700;min-height:48px;cursor:pointer}
+.painel{max-width:640px;margin:20px auto;padding:20px;background:#fff;border:1px solid #e4e0da;border-radius:18px}
+.painel input,.painel select{width:100%;border:1px solid #ddd;border-radius:12px;padding:12px;font-size:16px;margin:6px 0}
+.painel .fim{width:100%;background:var(--accent,#111);color:#fff;border:0;border-radius:999px;padding:16px;font-weight:700;margin-top:12px;min-height:54px;cursor:pointer}
+.item{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #eee}
+.item span{flex:1}.item button{width:40px;height:40px;border:1px solid #ddd;border-radius:50%;background:#fff}
+.rodape{text-align:center;color:#999;font-size:12px;padding:24px}
+.teste{background:#fff6dd;color:#8a5a00;text-align:center;padding:8px;font-size:13px}
+</style></head><body>
+<div id="app">Carregando a loja…</div>
+<script>
+const SLUG="__SLUG__";
+const BRL=v=>"R$ "+Number(v||0).toFixed(2).replace(".",",");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let D=null, filtro="Todos", carrinho={}, reserva={servico:0,dia:"",hora:""};
+async function carregar(){
+  const r=await fetch("/api/loja/"+SLUG); const j=await r.json();
+  if(!j.ok){document.getElementById("app").textContent="Loja não encontrada.";return;}
+  D=j.dados; document.title=D.nome||"Loja";
+  const vars=(D.estiloVars)||{};
+  for(const[k,v]of Object.entries(vars))document.documentElement.style.setProperty(k,v);
+  render();
+}
+function tipo(){return (D.plano&&D.plano.tipo)||D.modulo||"loja";}
+function cabecalho(){
+  return `${D.teste?'<div class="teste">Loja de teste da plataforma — dados de demonstração marcados</div>':""}
+  <header><h1>${esc(D.nome)}</h1><p>${esc(D.descricao||(D.plano&&D.plano.resumo)||"")}</p>
+  <p><button class="chip" onclick="abrirPainel()">Painel do lojista</button></p></header>`;
+}
+function render(){
+  const app=document.getElementById("app");
+  if(tipo()==="reservas")return renderReservas(app);
+  const cats=["Todos",...new Set(D.produtos.map(p=>p.categoria||"Produtos"))];
+  const lista=D.produtos.map((p,i)=>({...p,i})).filter(p=>filtro==="Todos"||(p.categoria||"Produtos")===filtro);
+  const total=Object.entries(carrinho).reduce((s,[i,q])=>s+(D.produtos[i]?.preco||0)*q,0);
+  const qtd=Object.values(carrinho).reduce((s,q)=>s+q,0);
+  app.innerHTML=cabecalho()+`
+  <div class="chips">${cats.map(c=>`<button class="chip" aria-pressed="${c===filtro}" onclick="filtro='${esc(c)}';render()">${esc(c)}</button>`).join("")}</div>
+  <div class="grade">${lista.map(p=>`
+    <div class="card"><div class="foto">${p.foto?`<img class="${p.recortada?"rec":""}" src="${p.foto}" alt="${esc(p.nome)}">`:`<span style="font-size:54px">${esc((p.nome||"?")[0])}</span>`}</div>
+    <div class="info"><b>${esc(p.nome)}</b><small>${esc(p.descricao||p.categoria||"")}${p.exemplo?" · exemplo":""}</small>
+    ${p.tamanhos?`<small>Tamanhos: ${esc(p.tamanhos.join(" · "))}</small>`:""}
+    ${typeof p.estoque==="number"?`<small>${p.estoque>0?"Em estoque: "+p.estoque:"Sem estoque"}</small>`:""}
+    <div class="preco">${BRL(p.preco)}</div></div>
+    <button class="add" ${p.estoque===0?"disabled":""} onclick="add(${p.i})">Adicionar</button></div>`).join("")}</div>
+  ${qtd?`<div class="barra"><b>${qtd} item(ns) · ${BRL(total)}</b><button onclick="checkout()">Finalizar pedido</button></div>`:""}
+  <div class="rodape">Loja publicada pelo Agente Lookbook · ${esc(location.host)}/loja/${SLUG}</div>`;
+}
+function add(i){carrinho[i]=(carrinho[i]||0)+1;render();}
+function checkout(){
+  const itens=Object.entries(carrinho).map(([i,q])=>({idx:+i,nome:D.produtos[i].nome,qtd:q,preco:D.produtos[i].preco}));
+  const total=itens.reduce((s,it)=>s+it.preco*it.qtd,0);
+  document.getElementById("app").innerHTML=cabecalho()+`<div class="painel"><h3>Seu pedido</h3>
+  ${itens.map(it=>`<div class="item"><span>${it.qtd}× ${esc(it.nome)}</span><b>${BRL(it.preco*it.qtd)}</b></div>`).join("")}
+  <div class="item"><span>Total</span><b>${BRL(total)}</b></div>
+  <input id="c-nome" placeholder="Seu nome"><input id="c-tel" placeholder="Seu WhatsApp">
+  <select id="c-entrega"><option value="entrega">Entrega</option><option value="retirada">Retirada na loja</option></select>
+  <input id="c-end" placeholder="Endereço (se entrega)">
+  <button class="fim" onclick="enviarPedido()">Confirmar pedido</button>
+  <button class="chip" onclick="render()">Voltar</button></div>`;
+  window._itens=itens;window._total=total;
+}
+async function enviarPedido(){
+  const pedido={slug:SLUG,tipo:"pedido",itens:window._itens,total:window._total,
+    cliente:document.getElementById("c-nome").value,telefone:document.getElementById("c-tel").value,
+    entrega:document.getElementById("c-entrega").value,endereco:document.getElementById("c-end").value};
+  const r=await fetch("/pedido",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(pedido)});
+  const j=await r.json();
+  const zap=D.whatsapp?`https://wa.me/${String(D.whatsapp).replace(/\D/g,"")}?text=${encodeURIComponent("Olá! Fiz o pedido #"+j.id+" ("+BRL(window._total)+") na loja "+D.nome)}`:null;
+  document.getElementById("app").innerHTML=cabecalho()+`<div class="painel"><h3>Pedido registrado ✓</h3>
+  <p>Número do pedido: <b>#${j.id}</b> · ${BRL(window._total)}</p>
+  ${zap?`<p style="margin-top:12px"><a href="${zap}" target="_blank" rel="noopener">Confirmar no WhatsApp da loja</a></p>`:""}
+  <button class="fim" onclick="carrinho={};carregar()">Voltar à loja</button></div>`;
+}
+function renderReservas(app){
+  const dias=[];const hoje=new Date();
+  for(let k=0;k<14;k++){const d=new Date(hoje);d.setDate(hoje.getDate()+k);
+    dias.push({iso:d.toISOString().slice(0,10),rot:d.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"})});}
+  const horas=["09:00","10:00","11:00","13:00","14:00","15:00","16:00","17:00","18:00"];
+  app.innerHTML=cabecalho()+`
+  <div class="grade">${D.produtos.map((p,i)=>`
+    <div class="card"><div class="foto">${p.foto?`<img src="${p.foto}" alt="${esc(p.nome)}">`:`<span style="font-size:54px">✂️</span>`}</div>
+    <div class="info"><b>${esc(p.nome)}</b><small>${esc(p.descricao||"")}${p.duracao?" · "+p.duracao+" min":""}</small>
+    <div class="preco">${BRL(p.preco)}</div></div>
+    <button class="add" aria-pressed="${reserva.servico===i}" onclick="reserva.servico=${i};render()">${reserva.servico===i?"✓ Escolhido":"Escolher"}</button></div>`).join("")}</div>
+  <div class="painel"><h3>Agendar horário</h3><p>Dia:</p>
+  <div class="chips" style="justify-content:flex-start;padding:8px 0">${dias.map(d=>`<button class="chip" aria-pressed="${reserva.dia===d.iso}" onclick="reserva.dia='${d.iso}';render()">${d.rot}</button>`).join("")}</div>
+  <p>Horário:</p>
+  <div class="chips" style="justify-content:flex-start;padding:8px 0">${horas.map(h=>`<button class="chip" aria-pressed="${reserva.hora===h}" onclick="reserva.hora='${h}';render()">${h}</button>`).join("")}</div>
+  <input id="r-nome" placeholder="Seu nome"><input id="r-tel" placeholder="Seu WhatsApp">
+  <button class="fim" onclick="enviarReserva()">Confirmar reserva</button></div>
+  <div class="rodape">Reservas pelo Agente Lookbook · ${esc(location.host)}/loja/${SLUG}</div>`;
+}
+async function enviarReserva(){
+  if(!reserva.dia||!reserva.hora){alert("Escolha dia e horário.");return;}
+  const p=D.produtos[reserva.servico];
+  const r=await fetch("/pedido",{method:"POST",headers:{"content-type":"application/json"},
+    body:JSON.stringify({slug:SLUG,tipo:"reserva",servico:p.nome,preco:p.preco,dia:reserva.dia,hora:reserva.hora,
+      cliente:document.getElementById("r-nome").value,telefone:document.getElementById("r-tel").value})});
+  const j=await r.json();
+  document.getElementById("app").innerHTML=cabecalho()+`<div class="painel"><h3>Reserva registrada ✓</h3>
+  <p>${esc(p.nome)} · ${reserva.dia} às ${reserva.hora} · nº #${j.id}</p>
+  <button class="fim" onclick="carregar()">Voltar</button></div>`;
+}
+function abrirPainel(){
+  document.getElementById("app").innerHTML=cabecalho()+`<div class="painel"><h3>Painel do lojista</h3>
+  <input id="p-senha" type="password" placeholder="Senha do lojista">
+  <button class="fim" onclick="verPedidos()">Entrar e ver pedidos/reservas</button>
+  <button class="chip" onclick="render()">Voltar à loja</button><div id="p-lista"></div></div>`;
+}
+async function verPedidos(){
+  const senha=document.getElementById("p-senha").value;
+  const r=await fetch("/pedidos?slug="+SLUG,{headers:{"x-senha":senha}});
+  const j=await r.json();
+  const el=document.getElementById("p-lista");
+  if(!j.ok){el.innerHTML="<p style='color:#b00;margin-top:10px'>Senha não confere.</p>";return;}
+  el.innerHTML="<h4 style='margin:14px 0 6px'>Pedidos e reservas ("+j.pedidos.length+")</h4>"+
+    (j.pedidos.map(p=>`<div class="item"><span>#${p.id} · ${p.tipo} · ${esc(p.dados.cliente||"")} ${p.tipo==="reserva"?esc(p.dados.servico+" "+p.dados.dia+" "+p.dados.hora):BRL(p.dados.total)}</span><small>${esc(p.criado.slice(0,16).replace("T"," "))}</small></div>`).join("")||"<p>Nenhum ainda.</p>");
+}
+carregar();
+</script></body></html>

@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.venv/
+data/
+*.bak-*
+*.mp4
+*.log
+.DS_Store

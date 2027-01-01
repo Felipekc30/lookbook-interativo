@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arara — Demo Módulo 2</title>
+<!--
+  DEMO do Módulo 2 (arara interativa) da skill loja_lookbook_interativo.
+  As peças são SVG desenhadas marcando posição: no site real entram as
+  FOTOS RECORTADAS de cada peça no cabide, frente e costas.
+-->
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{--ink:#14161a;--wall:#c9d2dc;--wall2:#dde5ec;--neon:#39ff5a;--muted:#5d6874}
+  body{font-family:"Helvetica Neue",Arial,sans-serif;color:var(--ink);overflow-x:hidden;
+    background:linear-gradient(180deg,var(--wall2),var(--wall) 55%,#b7c2cd)}
+  button{font:inherit;background:none;border:none;cursor:pointer;color:inherit}
+  button:focus-visible,a:focus-visible{outline:2px solid #14161a;outline-offset:3px}
+  header{display:flex;justify-content:space-between;align-items:center;padding:24px 4vw;
+    font-size:12px;letter-spacing:.26em;text-transform:uppercase}
+  header .logo{font-size:19px;font-weight:700;letter-spacing:.3em}
+  header a{color:inherit;text-decoration:none}
+  .railWrap{position:relative;height:calc(100vh - 190px);min-height:520px;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+  .railWrap:active{cursor:grabbing}
+  .railBar{position:absolute;left:3vw;right:3vw;top:86px;height:6px;border-radius:3px;
+    background:linear-gradient(180deg,#f4f6f8,#8d99a5 55%,#5d6874);
+    box-shadow:0 10px 18px rgba(20,30,40,.25)}
+  .railBar::before,.railBar::after{content:"";position:absolute;top:-26px;width:5px;height:30px;background:#7c8894;border-radius:2px}
+  .railBar::before{left:26px}.railBar::after{right:26px}
+  .piece{position:absolute;left:50%;top:84px;width:250px;transform-origin:50% 8px;
+    cursor:pointer;will-change:transform,filter,opacity}
+  .piece img,.piece svg{pointer-events:none}
+  .piece svg{width:100%;display:block;filter:drop-shadow(14px 22px 16px rgba(20,30,40,.28))}
+  .focusInfo{position:absolute;left:0;right:0;bottom:34px;text-align:center;z-index:15}
+  .focusInfo .nm{font-size:15px;letter-spacing:.06em;margin-bottom:16px}
+  .pill{display:inline-block;border:1.5px solid var(--ink);border-radius:999px;padding:13px 30px;
+    font-size:12px;letter-spacing:.26em;text-transform:uppercase;background:rgba(255,255,255,.35);transition:.3s}
+  .pill:hover{background:var(--ink);color:#fff}
+  .railArrows{position:absolute;bottom:34px;left:4vw;display:flex;gap:10px;z-index:15}
+  .railArrows button,.isoNav{width:46px;height:46px;border:1.5px solid var(--ink);border-radius:50%;
+    font-size:16px;background:rgba(255,255,255,.35);transition:.3s}
+  .railArrows button:hover,.isoNav:hover{background:var(--ink);color:#fff}
+  .counter{position:absolute;bottom:48px;right:4vw;font-size:12px;letter-spacing:.26em;color:var(--muted);z-index:15}
+  /* marquee */
+  .marquee{background:var(--neon);color:#0a1408;overflow:hidden;white-space:nowrap;
+    padding:13px 0;font-weight:700;letter-spacing:.18em;font-size:14px;text-transform:uppercase}
+  .marquee .inner{display:inline-block;animation:roll 18s linear infinite}
+  @keyframes roll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  /* vista isolada */
+  .iso{position:fixed;inset:0;z-index:50;opacity:0;pointer-events:none;transition:opacity .45s;
+    background:linear-gradient(180deg,var(--wall2),var(--wall) 60%,#aebbc7)}
+  .iso.on{opacity:1;pointer-events:auto}
+  .iso .close{position:absolute;top:26px;right:4vw;font-size:13px;letter-spacing:.26em;text-transform:uppercase}
+  .iso .big{position:absolute;left:50%;top:9vh;width:min(430px,74vw);transform:translateX(-50%);
+    transition:transform .55s cubic-bezier(.22,1,.36,1),filter .4s}
+  .iso .big.flip{transform:translateX(-50%) rotateY(88deg) scale(.96);filter:blur(3px)}
+  .iso .big svg{width:100%;display:block;filter:drop-shadow(30px 38px 26px rgba(20,30,40,.35))}
+  .iso .info{position:absolute;left:0;right:0;bottom:7vh;text-align:center}
+  .iso .info .nm{font-size:clamp(20px,3.4vw,34px);font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+  .iso .info .pr{color:var(--muted);margin:8px 0 20px;font-size:15px}
+  .toggle{display:inline-flex;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden;margin-bottom:18px;background:rgba(255,255,255,.4)}
+  .toggle button{padding:11px 26px;font-size:12px;letter-spacing:.24em;text-transform:uppercase;transition:.3s}
+  .toggle button.sel{background:var(--ink);color:#fff}
+  .iso .avail{display:block;font-size:13px;letter-spacing:.22em;text-transform:uppercase;
+    text-decoration:none;color:var(--ink);border-bottom:1.5px solid var(--ink);width:max-content;margin:0 auto;padding-bottom:3px}
+  .isoNav{position:absolute;top:44%;z-index:5}
+  .isoPrev{left:4vw}.isoNext{right:4vw}
+  /* mini-peças de cor penduradas em fio */
+  .colors{position:absolute;right:6vw;top:14vh;display:flex;flex-direction:column;align-items:center;gap:0;z-index:5}
+  .colors::before{content:"";width:1.5px;height:34px;background:rgba(20,22,26,.5)}
+  .colors .mini{width:64px;padding:0;position:relative;transform-origin:50% -16px;
+    animation:balancoMini 3.4s ease-in-out infinite alternate}
+  .colors .mini:nth-child(2){animation-duration:3.9s;animation-delay:-1.2s}
+  .colors .mini:nth-child(3){animation-duration:3.1s;animation-delay:-2s}
+  @keyframes balancoMini{from{transform:rotate(-2.4deg)}to{transform:rotate(2.4deg)}}
+  .colors .mini::before{content:"";position:absolute;left:50%;top:-16px;width:1.5px;height:16px;background:rgba(20,22,26,.5)}
+  .colors .mini svg{width:100%;display:block;filter:drop-shadow(6px 10px 8px rgba(20,30,40,.3))}
+  .colors .mini:hover{animation-play-state:paused}
+  .colors .mini.sel svg{outline:1.5px solid var(--ink);outline-offset:3px}
+  .colors .mini.sel svg{filter:drop-shadow(0 0 0 transparent) drop-shadow(6px 10px 8px rgba(20,30,40,.3))}
+  .backLink{display:block;text-align:center;padding:16px;font-size:11px;letter-spacing:.24em;
+    text-transform:uppercase;color:var(--muted);text-decoration:none}
+  @media(max-width:760px){
+    .piece{width:190px}
+    .colors{right:3vw;top:11vh}.colors .mini{width:48px}
+    .railArrows{display:none}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *{transition:none!important}.marquee .inner{animation:none}
+    .colors .mini{animation:none}
+  }
+  .tecido-canvas{position:absolute;pointer-events:none}
+  /* uma peça = uma renderização: com canvas de tecido ativo, o
+     svg/img original NUNCA aparece junto (nem no primeiro frame) */
+  .tecido-fonte{visibility:hidden!important}
+</style>
+</head>
+<body>
+<header>
+  <span>About</span><span class="logo">NEVER THEM</span><span>Contact</span>
+</header>
+
+<main class="railWrap" id="railWrap" aria-label="Arara de peças">
+  <div class="railBar"></div>
+  <div id="rail"></div>
+  <div class="railArrows">
+    <button id="railPrev" aria-label="Peça anterior">←</button>
+    <button id="railNext" aria-label="Próxima peça">→</button>
+  </div>
+  <div class="focusInfo">
+    <div class="nm" id="focusName"></div>
+    <button class="pill" id="seeAvail">See availability</button>
+  </div>
+  <div class="counter" id="railCounter"></div>
+</main>
+
+<div class="marquee" aria-hidden="true"><div class="inner" id="marqueeInner"></div></div>
+<a class="backLink" href="index.html">← Módulo 1: Try the Look</a>
+
+<section class="iso" id="iso" role="dialog" aria-modal="true" aria-hidden="true">
+  <button class="close" id="isoClose">Close ✕</button>
+  <div class="big" id="isoBig"></div>
+  <div class="colors" id="isoColors" aria-label="Cores disponíveis"></div>
+  <button class="isoNav isoPrev" id="isoPrev" aria-label="Peça anterior">←</button>
+  <button class="isoNav isoNext" id="isoNext" aria-label="Próxima peça">→</button>
+  <div class="info">
+    <div class="nm" id="isoName"></div>
+    <div class="pr" id="isoPrice"></div>
+    <div class="toggle" role="group" aria-label="Frente ou costas">
+      <button id="btnFront" class="sel">Front</button>
+      <button id="btnBack">Back</button>
+    </div>
+    <a class="avail" href="#" onclick="return false">See availability ↗</a>
+  </div>
+</section>
+
+<script>
+"use strict";
+/* ===== FÍSICA DE INTERAÇÃO (padrão do vídeo) =====
+   Arrasto 1:1 seguindo o dedo/mouse, posição contínua (float),
+   momento ao soltar, atrito e snap elástico para o item mais
+   próximo. Blur/escala/opacity contínuos pela distância ao centro.
+   Celular fraco reduz o blur; nunca desliga arrasto/balanço. */
+const REDUZIR_MOV = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const APARELHO_FRACO = (navigator.hardwareConcurrency||8) <= 4 ||
+  (navigator.connection && navigator.connection.saveData);
+const FATOR_BLUR = APARELHO_FRACO ? 0.35 : 1;
+const clampF = (v,a,b)=>Math.max(a,Math.min(b,v));
+
+function criarArrastoFisico(op){
+  const st = {pos:op.inicial||0, vel:0, alvo:op.inicial||0, arrastando:false,
+    raf:0, ultimo:0, amostras:[], inicioX:0, inicioPos:0, moveu:0,
+    ponteiro:null, soltouEm:0, ac:null};
+  const maximo = ()=>Math.max(0, op.total()-1);
+  const borracha = p=>{ const m=maximo();
+    return p<0 ? p*0.35 : p>m ? m+(p-m)*0.35 : p; };
+  function quadro(t){
+    st.raf = 0;
+    const dt = clampF((t-st.ultimo)/1000, 0.001, 0.05); st.ultimo = t;
+    if (!st.arrastando){
+      const k = REDUZIR_MOV ? 160 : 115, c = REDUZIR_MOV ? 26 : 17.5;
+      const acc = k*(st.alvo-st.pos) - c*st.vel;
+      st.vel += acc*dt; st.pos += st.vel*dt;
+      if (Math.abs(st.alvo-st.pos) < 0.0006 && Math.abs(st.vel) < 0.004){
+        st.pos = st.alvo; st.vel = 0;
+      }
+    }
+    op.render(st.pos, st.vel, dt);
+    const balancando = op.ativoExtra ? op.ativoExtra() : false;
+    if (st.arrastando || st.pos !== st.alvo || st.vel !== 0 || balancando)
+      st.raf = requestAnimationFrame(quadro);
+    else if (op.aoAssentar) op.aoAssentar(Math.round(st.pos));
+  }
+  function acordar(){
+    if (!st.raf){ st.ultimo = performance.now(); st.raf = requestAnimationFrame(quadro); }
+  }
+  function irPara(i){
+    st.alvo = clampF(Math.round(i), 0, maximo()); acordar();
+  }
+  function anexar(el, pxPorItem){
+    st.ac = new AbortController();
+    const sinal = {signal: st.ac.signal};
+    el.addEventListener("pointerdown", e=>{
+      if (e.button !== undefined && e.button > 0) return;
+      st.arrastando = true; st.ponteiro = e.pointerId;
+      st.inicioX = e.clientX; st.inicioPos = st.pos; st.moveu = 0;
+      st.vel = 0; st.amostras = [{t:performance.now(), pos:st.pos}];
+      try{ el.setPointerCapture(e.pointerId); }catch(_){}
+      acordar();
+    }, sinal);
+    el.addEventListener("pointermove", e=>{
+      if (!st.arrastando || e.pointerId !== st.ponteiro) return;
+      const dx = e.clientX - st.inicioX;
+      st.moveu = Math.max(st.moveu, Math.abs(dx));
+      st.pos = borracha(st.inicioPos - dx/pxPorItem());
+      const agora = performance.now();
+      st.amostras.push({t:agora, pos:st.pos});
+      while (st.amostras.length > 2 && agora-st.amostras[0].t > 110) st.amostras.shift();
+      const velha = st.amostras[0], dtv = (agora-velha.t)/1000;
+      st.vel = dtv > 0.01 ? (st.pos-velha.pos)/dtv : 0;
+      acordar();
+    }, sinal);
+    const soltar = e=>{
+      if (!st.arrastando || (e.pointerId !== undefined && e.pointerId !== st.ponteiro)) return;
+      st.arrastando = false; st.ponteiro = null; st.soltouEm = performance.now();
+      /* momento: projeta onde o gesto pararia e assenta no mais próximo */
+      const projecao = REDUZIR_MOV ? st.pos : st.pos + clampF(st.vel,-6,6)*0.30;
+      st.alvo = clampF(Math.round(projecao), 0, maximo());
+      acordar();
+    };
+    el.addEventListener("pointerup", soltar, sinal);
+    el.addEventListener("pointercancel", soltar, sinal);
+    /* clique depois de arrastar não abre nada */
+    el.addEventListener("click", e=>{
+      if (st.moveu > 7 && performance.now()-st.soltouEm < 350){
+        e.preventDefault(); e.stopPropagation(); st.moveu = 0;
+      }
+    }, {capture:true, signal:st.ac.signal});
+    let travaRoda = 0;
+    el.addEventListener("wheel", e=>{
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (Math.abs(delta) < 6) return;
+      e.preventDefault();
+      const agora = performance.now();
+      if (agora-travaRoda < 320) return;
+      travaRoda = agora;
+      irPara(Math.round(st.alvo) + (delta > 0 ? 1 : -1));
+    }, {passive:false, signal:st.ac.signal});
+  }
+  function destruir(){
+    if (st.raf) cancelAnimationFrame(st.raf);
+    if (st.ac) st.ac.abort();
+    st.raf = 0;
+  }
+  return {st, irPara, anexar, destruir, acordar,
+    get pos(){ return st.pos; }, get alvo(){ return st.alvo; }};
+}
+
+/* Balanço pendular no cabide: origem no gancho, inércia conforme a
+   velocidade do arrasto, atraso por peça e amortecimento até parar. */
+function criarPendulos(n){
+  const ang = new Array(n).fill(0), velA = new Array(n).fill(0);
+  let velAnterior = 0;
+  return {
+    angulos: ang,
+    ativo(){ return ang.some((a,i)=>Math.abs(a) > 0.02 || Math.abs(velA[i]) > 0.05); },
+    passo(dt, velPos, pos){
+      if (REDUZIR_MOV){ ang.fill(0); velA.fill(0); velAnterior = velPos; return; }
+      const accPos = dt > 0 ? (velPos-velAnterior)/dt : 0;
+      velAnterior = velPos;
+      const alvoBase = clampF(clampF(-velPos*3.4, -11, 11) + clampF(-accPos*0.3, -5, 5), -14, 14);
+      for (let i=0;i<n;i++){
+        const dist = Math.abs(i-pos);
+        const alvo = alvoBase * clampF(1.15-dist*0.16, 0.35, 1.15);
+        const k = 30 + (i%3)*5 - Math.min(8, dist*2);   /* atraso dos vizinhos */
+        const acc = k*(alvo-ang[i]) - 4.2*velA[i];
+        velA[i] += acc*dt; ang[i] += velA[i]*dt;
+        if (Math.abs(ang[i]) < 0.01 && Math.abs(velA[i]) < 0.02){ ang[i]=0; velA[i]=0; }
+      }
+    }
+  };
+}
+
+/* ===== TECIDO EM FAIXAS (pano de verdade, não placa rígida) =====
+   A peça — desenho SVG OU foto real do cliente — é fatiada em
+   faixas horizontais desenhadas em canvas. Cada faixa tem mola
+   própria: o topo preso no cabide quase não move, a barra balança
+   mais e com atraso de fase crescente conforme a altura. Arrastar
+   rápido faz o tecido "arrastar atrás" (lag), formar curva em S e
+   assentar ondulando até parar, como roupa real em movimento.
+   Girar a peça inteira como corpo duro está ERRADO neste modelo.
+   Celular fraco: menos faixas, deformação nunca desligada. */
+const FAIXAS_TECIDO = APARELHO_FRACO ? 12 : 20;
+function ondaTecido(n){
+  const x = new Float64Array(n), v = new Float64Array(n);
+  let alvo = 0;
+  return {
+    x, v,
+    get alvo(){ return alvo; },
+    impulso(forca){ for (let i=0;i<n;i++) v[i] += forca*Math.pow(i/(n-1),1.7); },
+    ativo(){
+      if (Math.abs(alvo) > 0.08) return true;
+      for (let i=0;i<n;i++) if (Math.abs(x[i]) > 0.05 || Math.abs(v[i]) > 0.6) return true;
+      return false;
+    },
+    passo(dt, drive){
+      alvo = REDUZIR_MOV ? drive*0.15 : drive;
+      let restante = clampF(dt, 0.001, 0.05);
+      while (restante > 0){
+        const h = Math.min(restante, 0.008); restante -= h;
+        for (let i=1;i<n;i++){
+          const f = i/(n-1);
+          const k = 170*Math.pow(20/170, f);        /* topo duro/rápido, barra mole/lenta */
+          const c = 2*(0.26+0.18*f)*Math.sqrt(k);   /* pouco amortecido: ondula e assenta */
+          const meta = alvo*Math.pow(f, 1.7);       /* topo ~0, barra máxima */
+          v[i] += (k*(meta-x[i]) - c*v[i])*h;
+          x[i] += v[i]*h;
+        }
+        x[0] = 0; v[0] = 0;                          /* preso no cabide */
+      }
+    }
+  };
+}
+/* Drive do tecido a partir do arrasto: velocidade + aceleração.
+   Arrastou pra direita (vel<0), a barra fica pra trás (esquerda). */
+function driveTecido(vel, acc){
+  return clampF(clampF(vel*30, -66, 66) + clampF(acc*5, -34, 34), -78, 78);
+}
+/* Troca o svg/img da peça por canvas fatiado, mesmo tamanho/posição.
+   Foto real entra igual (drawImage por faixa, recorte cover);
+   SVG é rasterizado uma vez. Sombra acompanha a deformação. */
+function aplicarTecido(el, op){
+  op = op || {};
+  const fonte = el.querySelector(op.fonte || "svg,img");
+  if (!fonte) return null;
+  /* esconde o original JÁ, antes da rasterização: sem piscar a
+     peça dura e sem depender de dimensionar() dar certo no onload
+     (era o bug das duas camisas: canvas desenhando + svg visível).
+     ATENÇÃO: o clone pra rasterizar tem que ir SEM essa ocultação,
+     senão o raster nasce transparente (bug da arara vazia, 31/12) */
+  fonte.classList.add("tecido-fonte");
+  fonte.style.visibility = "hidden";
+  const ehFoto = fonte.tagName === "IMG";
+  const canvas = document.createElement("canvas");
+  canvas.className = "tecido-canvas";
+  canvas.setAttribute("aria-hidden", "true");
+  if (op.sombra) canvas.style.filter = op.sombra;
+  fonte.after(canvas); /* canvas entra já; o original já está oculto */
+  const onda = ondaTecido(FAIXAS_TECIDO);
+  if (op.impulso) onda.impulso(op.impulso);
+  let img = null, pronto = false, desenhado = false;
+  let dimensionado = false, falhou = false, verificado = false;
+  let cssW = 0, cssH = 0, vigia = 0, tentativasVigia = 0;
+  /* peça NUNCA some: se o canvas não desenhar de verdade, o
+     original volta visível e o tecido desliga nesta peça */
+  function restaurarOriginal(){
+    if (falhou) return;
+    falhou = true; pronto = false;
+    clearTimeout(vigia);
+    canvas.remove();
+    fonte.classList.remove("tecido-fonte");
+    fonte.style.visibility = "";
+  }
+  function tamanhoFonte(){
+    /* svg NÃO tem offsetWidth/offsetHeight/offsetLeft (undefined):
+       era o outro metade do bug — dimensionar() sempre falhava
+       pra peça desenhada e o canvas ficava 300x150 sem posição */
+    if (!fonte.getClientRects().length) return [0,0]; /* ainda oculto (display:none) */
+    const cs = getComputedStyle(fonte);
+    let w = fonte.offsetWidth || parseFloat(cs.width) || 0;
+    let h = fonte.offsetHeight || parseFloat(cs.height) || 0;
+    if ((!w || !h) && el.clientWidth){
+      w = w || el.clientWidth;
+      const vb = fonte.viewBox && fonte.viewBox.baseVal;
+      const r = (vb && vb.width) ? vb.height/vb.width
+        : (fonte.naturalWidth ? fonte.naturalHeight/fonte.naturalWidth : 1.25);
+      h = h || w*r;
+    }
+    return [w,h];
+  }
+  function dimensionar(){
+    if (falhou) return false;
+    const [w,h] = tamanhoFonte();
+    if (!w || !h) return false;
+    cssW = w; cssH = h;
+    const dpr = Math.min(window.devicePixelRatio || 1, APARELHO_FRACO ? 1.25 : 2);
+    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+    canvas.style.width = w+"px"; canvas.style.height = h+"px";
+    canvas.style.left = (fonte.offsetLeft || 0)+"px";
+    canvas.style.top = (fonte.offsetTop || 0)+"px";
+    dimensionado = true;
+    return true;
+  }
+  function temPixel(){
+    try{
+      const ctx = canvas.getContext("2d");
+      const d = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      for (let i=3;i<d.length;i+=16) if (d[i] > 8) return true;
+      return false;
+    }catch(e){ return true; /* sem leitura, não derruba o tecido */ }
+  }
+  function desenhar(){
+    if (falhou || !pronto || !dimensionado || !canvas.width) return;
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    const escalaX = W/(cssW || W);
+    /* enquadramento: foto = cover (como o CSS), svg = meet */
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    if (!iw || !ih){ restaurarOriginal(); return; }
+    let sx=0, sy=0, sw=iw, sh=ih, dx=0, dy=0, dw=W, dh=H;
+    const rImg = iw/ih, rBox = W/H;
+    if (ehFoto){
+      if (rImg > rBox){ sw = ih*rBox; sx = (iw-sw)/2; }
+      else { sh = iw/rBox; sy = (ih-sh)/2; }
+    } else {
+      if (rImg > rBox){ dh = W/rImg; dy = (H-dh)/2; }
+      else { dw = H*rImg; dx = (W-dw)/2; }
+    }
+    ctx.clearRect(0, 0, W, H);
+    if (ehFoto && ctx.roundRect){ /* mantém os cantos arredondados da foto */
+      ctx.save(); ctx.beginPath();
+      ctx.roundRect(0, 0, W, H, 14*escalaX); ctx.clip();
+    }
+    const n = FAIXAS_TECIDO, alturaFaixa = dh/n;
+    for (let i=0;i<n;i++){
+      const f = i/(n-1);
+      const off = onda.x[i]*escalaX;
+      const inclina = i>0 ? (onda.x[i]-onda.x[i-1])*escalaX : 0;
+      const yDestino = dy + i*alturaFaixa + Math.abs(off)*0.05*f; /* barra desce um tico ao balançar */
+      ctx.save();
+      if (op.espelhar){ ctx.translate(W,0); ctx.scale(-1,1); }
+      ctx.drawImage(img,
+        sx, sy + sh*i/n, sw, sh/n + 1,
+        dx + off, yDestino, dw + inclina*0.35, alturaFaixa + 1.5);
+      /* dobra do pano: faixa inclinada ganha sombra/luz sutil */
+      const sombra = clampF(inclina*0.010, -0.16, 0.16);
+      if (Math.abs(sombra) > 0.008){
+        ctx.globalCompositeOperation = "source-atop";
+        ctx.fillStyle = sombra > 0 ? `rgba(0,0,0,${sombra})` : `rgba(255,255,255,${-sombra})`;
+        ctx.fillRect(dx + off - 2, yDestino, dw + 4, alturaFaixa + 1.5);
+      }
+      ctx.restore();
+    }
+    if (ehFoto && ctx.roundRect) ctx.restore();
+    desenhado = true;
+    if (!verificado){
+      verificado = true;
+      if (!temPixel()) restaurarOriginal(); /* raster transparente: original de volta */
+    }
+  }
+  /* vigia: em poucos segundos, ou o canvas desenhou pixel de
+     verdade, ou o original volta — sem caminho de peça invisível */
+  function vigiar(){
+    if (falhou || !canvas.isConnected) return;
+    if (desenhado && temPixel()) return;
+    if (!fonte.getClientRects().length && ++tentativasVigia < 12){
+      vigia = setTimeout(vigiar, 1500); return; /* ainda não entrou na tela */
+    }
+    if (pronto && dimensionar()){ desenhar(); if (!falhou && temPixel()) return; }
+    restaurarOriginal();
+  }
+  vigia = setTimeout(vigiar, 3000);
+  const im = new Image();
+  im.onload = ()=>{
+    if (falhou) return;
+    img = im; pronto = true;
+    if (dimensionar()) desenhar(); /* se falhar, passo()/vigia tentam de novo */
+  };
+  im.onerror = restaurarOriginal; /* sem raster: devolve o original, sem duplicar */
+  if (ehFoto) im.src = fonte.currentSrc || fonte.src;
+  else {
+    const clone = fonte.cloneNode(true);
+    clone.classList.remove("tecido-fonte");
+    clone.removeAttribute("style");
+    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    const vb = fonte.viewBox && fonte.viewBox.baseVal;
+    if (vb && vb.width){ clone.setAttribute("width", vb.width*2); clone.setAttribute("height", vb.height*2); }
+    im.src = "data:image/svg+xml;charset=utf-8," +
+      encodeURIComponent(new XMLSerializer().serializeToString(clone));
+  }
+  /* ===== DESINTEGRAÇÃO / RECONSTRUÇÃO EM PARTÍCULAS =====
+     A peça se desfaz no pigmento dela e se reconstrói com
+     movimento (pedido do você pelo nome, vídeo particle
+     disintegration): partículas amostradas da própria imagem
+     (foto do cliente ou desenho), cor real de cada ponto.
+     Transição é partícula; estado vivo continua tecido em
+     faixas dobrando ao arrastar. Celular fraco: menos
+     partículas, nunca desliga nem some com a peça. */
+  let animPart = 0, camadaPart = null;
+  function amostrarParticulas(){
+    if (!img || !dimensionado) return null;
+    const teto = APARELHO_FRACO ? 1100 : 2600;
+    let passoPx = APARELHO_FRACO ? 7 : 5;
+    const area = cssW*cssH;
+    while (area/(passoPx*passoPx) > teto*1.6) passoPx++;
+    const mini = document.createElement("canvas");
+    mini.width = Math.max(2, Math.round(cssW/passoPx));
+    mini.height = Math.max(2, Math.round(cssH/passoPx));
+    const mctx = mini.getContext("2d", {willReadFrequently:true});
+    /* mesmo enquadramento do desenhar(): foto cover, svg meet */
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    const rImg = iw/ih, rBox = cssW/cssH;
+    let sx=0, sy=0, sw=iw, sh=ih, dx=0, dy=0, dw=mini.width, dh=mini.height;
+    if (ehFoto){
+      if (rImg > rBox){ sw = ih*rBox; sx = (iw-sw)/2; }
+      else { sh = iw/rBox; sy = (ih-sh)/2; }
+    } else {
+      if (rImg > rBox){ dh = mini.width/rImg; dy = (mini.height-dh)/2; }
+      else { dw = mini.height*rImg; dx = (mini.width-dw)/2; }
+    }
+    mctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+    let dados;
+    try{ dados = mctx.getImageData(0,0,mini.width,mini.height).data; }
+    catch(e){ return null; }
+    const lista = [];
+    for (let y=0;y<mini.height;y++) for (let x=0;x<mini.width;x++){
+      const i = (y*mini.width+x)*4;
+      if (dados[i+3] < 40) continue;
+      lista.push({
+        x: x*passoPx, y: y*passoPx,
+        cor: `rgba(${dados[i]},${dados[i+1]},${dados[i+2]},${(dados[i+3]/255).toFixed(2)})`,
+        atraso: (x/mini.width)*0.38 + Math.random()*0.10,
+        dx: (Math.random()-0.28)*90, dy: -(24+Math.random()*80),
+        giro: (Math.random()-0.5)*2.4
+      });
+    }
+    return lista.length > 24 ? {lista, passoPx} : null;
+  }
+  function animarParticulas(modo, aoFim){
+    /* modo: "reconstruir" (partícula -> peça) ou "desintegrar" */
+    if (falhou || REDUZIR_MOV || !canvas.isConnected){ if (aoFim) aoFim(); return; }
+    if (!pronto || !dimensionado){
+      /* espera a imagem/layout sem esconder a peça */
+      let tent = 0;
+      const espera = setInterval(()=>{
+        if (falhou || !canvas.isConnected || ++tent > 18){
+          clearInterval(espera); if (aoFim) aoFim(); return;
+        }
+        if (pronto && (dimensionado || dimensionar())){
+          clearInterval(espera); animarParticulas(modo, aoFim);
+        }
+      }, 110);
+      return;
+    }
+    const amostra = amostrarParticulas();
+    if (!amostra){ canvas.style.opacity = ""; if (aoFim) aoFim(); return; }
+    if (animPart) cancelAnimationFrame(animPart);
+    if (camadaPart) camadaPart.remove();
+    const dpr = Math.min(window.devicePixelRatio || 1, APARELHO_FRACO ? 1.25 : 2);
+    camadaPart = document.createElement("canvas");
+    camadaPart.className = "tecido-canvas";
+    camadaPart.setAttribute("aria-hidden", "true");
+    camadaPart.width = Math.round(cssW*dpr); camadaPart.height = Math.round(cssH*dpr);
+    camadaPart.style.width = cssW+"px"; camadaPart.style.height = cssH+"px";
+    camadaPart.style.left = canvas.style.left; camadaPart.style.top = canvas.style.top;
+    camadaPart.style.zIndex = 5;
+    canvas.after(camadaPart);
+    const ctx = camadaPart.getContext("2d");
+    const {lista, passoPx} = amostra;
+    const dur = modo === "reconstruir" ? 820 : 640;
+    const inicio = performance.now();
+    const suave = t => 1-Math.pow(1-t, 3);
+    function quadro(agora){
+      const p = clampF((agora-inicio)/dur, 0, 1);
+      ctx.clearRect(0, 0, camadaPart.width, camadaPart.height);
+      ctx.save(); ctx.scale(dpr, dpr);
+      for (const pt of lista){
+        const t = clampF((p-pt.atraso)/0.52, 0, 1);
+        const e = suave(modo === "reconstruir" ? t : 1-t);
+        const x = pt.x + pt.dx*(1-e) + Math.sin(pt.giro + p*5)*3*(1-e);
+        const y = pt.y + pt.dy*(1-e);
+        ctx.globalAlpha = modo === "reconstruir" ? Math.min(1, t*2.2) : 1-t*0.9;
+        ctx.fillStyle = pt.cor;
+        const tam = passoPx*(0.75+0.45*(1-e));
+        ctx.fillRect(x, y, tam, tam);
+      }
+      ctx.restore(); ctx.globalAlpha = 1;
+      /* a peça materializa conforme o pigmento pousa (e some
+         conforme ele voa, na desintegração) */
+      canvas.style.opacity = modo === "reconstruir"
+        ? String(clampF((p-0.30)/0.62, 0, 1))
+        : String(clampF(1-p/0.45, 0, 1));
+      if (p < 1){ animPart = requestAnimationFrame(quadro); return; }
+      animPart = 0;
+      camadaPart.remove(); camadaPart = null;
+      canvas.style.opacity = modo === "reconstruir" ? "" : "0";
+      if (aoFim) aoFim();
+    }
+    animPart = requestAnimationFrame(quadro);
+    /* trava: se o rAF travar (aba oculta etc.), a peça volta
+       inteira — opacidade nunca fica presa no meio */
+    const camadaDestaVez = camadaPart;
+    setTimeout(()=>{
+      if (camadaPart === camadaDestaVez && animPart){
+        cancelAnimationFrame(animPart); animPart = 0;
+        camadaPart.remove(); camadaPart = null;
+        canvas.style.opacity = modo === "reconstruir" ? "" : "0";
+        if (aoFim) aoFim();
+      }
+    }, dur+900);
+  }
+  const aoRedimensionar = ()=>{ if (!falhou && canvas.isConnected && dimensionar()) desenhar(); };
+  window.addEventListener("resize", aoRedimensionar);
+  return {
+    ativo: ()=>!falhou && pronto && (onda.ativo() || !desenhado),
+    impulso: f=>onda.impulso(f),
+    passo(dt, drive, deformar){
+      if (falhou || !pronto) return;
+      if (!dimensionado && !dimensionar()) return; /* ainda sem layout: tenta no próximo frame; vigia garante o original se nunca der */
+      if (deformar === false && !onda.ativo()){ if (!desenhado) desenhar(); return; }
+      onda.passo(dt || 0.016, drive || 0);
+      desenhar();
+    },
+    redesenhar(){ if (dimensionar()) desenhar(); },
+    reconstruir(){ animarParticulas("reconstruir"); },
+    desintegrar(aoFim){ animarParticulas("desintegrar", aoFim); }
+  };
+}
+/* Loop da vista isolada: tecido vivo enquanto aberta (brisa leve),
+   impulso ao virar frente/costas ou trocar de peça. */
+function criarLoopIso(aberto){
+  let tecido = null, drive = 0, raf = 0, ultimo = 0;
+  function quadro(t){
+    raf = 0;
+    if (!aberto() || !tecido) return;
+    const dt = clampF((t-ultimo)/1000, 0.001, 0.05); ultimo = t;
+    drive *= Math.pow(0.10, dt);
+    const brisa = REDUZIR_MOV ? 0.3 : Math.sin(t/850)*2.4;
+    tecido.passo(dt, drive + brisa);
+    raf = requestAnimationFrame(quadro);
+  }
+  function acordar(){
+    if (!raf && tecido){ ultimo = performance.now(); raf = requestAnimationFrame(quadro); }
+  }
+  return {
+    ligar(t){ tecido = t; acordar(); },
+    impulso(v){ drive = clampF(drive + v, -84, 84); acordar(); }
+  };
+}
+
+
+/* DADOS — no site real: peças, preços e cores reais do cliente.
+   FOTO REAL recortada (frente e costas) entra no lugar do SVG. */
+const money = v => "$" + v.toFixed(2);
+const PIECES = [
+  {name:"It's Us Never Them Tee", price:65, print:"IT'S US\nNEVER THEM",
+   colors:[["Black","#17181c","#f2f0ec"],["White","#f2f0ec","#17181c"],["Washed Grey","#8d939c","#17181c"]]},
+  {name:"Heavy Hoodie — Logo", price:120, print:"NEVER\nTHEM",
+   colors:[["Black","#17181c","#39ff5a"],["Bone","#e3dac8","#17181c"],["Olive","#5a6148","#f2f0ec"]]},
+  {name:"Drop Shoulder Tee", price:58, print:"US >\nTHEM",
+   colors:[["Sand","#d9c8a9","#17181c"],["Black","#17181c","#f2f0ec"],["Faded Blue","#7e97ad","#ffffff"]]},
+  {name:"Cargo Overshirt", price:145, print:"NT\nCARGO",
+   colors:[["Graphite","#3a3f47","#f2f0ec"],["Khaki","#a2936f","#17181c"]]},
+  {name:"Crewneck Sweatshirt", price:98, print:"NEVER THEM\nEST. 2026",
+   colors:[["Heather","#b9bec6","#17181c"],["Black","#17181c","#39ff5a"],["Burgundy","#5c2e36","#f2f0ec"]]},
+  {name:"Long Sleeve Print", price:72, print:"IT'S US\nALWAYS",
+   colors:[["White","#f2f0ec","#17181c"],["Black","#17181c","#f2f0ec"]]}
+];
+let focusIdx = 0;              /* peça em foco na arara */
+const colorIdx = PIECES.map(()=>0);
+let side = "front";            /* front | back na vista isolada */
+
+/* peça no cabide em SVG (FOTO REAL recortada entra aqui) */
+function garmentSVG(piece, color, back, mini){
+  const [cName, body, ink] = color;
+  const print = back ? "NEVER THEM" : piece.print;
+  const lines = print.split("\n");
+  const text = lines.map((ln,i)=>
+    `<text x="125" y="${back?196:186+i*30}" text-anchor="middle" font-family="Helvetica,Arial"
+      font-size="${back?21:25}" font-weight="700" letter-spacing="2" fill="${ink}">${ln}</text>`).join("");
+  return `<svg viewBox="0 0 250 360" aria-hidden="true">
+    <path d="M125 6 q14 2 12 14 q-2 10 -12 12" fill="none" stroke="#6b7682" stroke-width="4"/>
+    <path d="M125 32 L52 66 M125 32 L198 66" stroke="#8d99a5" stroke-width="5" stroke-linecap="round"/>
+    <path d="M84 58 L40 84 L18 142 L58 158 L58 332 Q58 342 68 342 L182 342 Q192 342 192 332
+             L192 158 L232 142 L210 84 L166 58 Q146 76 125 76 Q104 76 84 58Z" fill="${body}"/>
+    <path d="M84 58 Q104 76 125 76 Q146 76 166 58 Q146 92 125 92 Q104 92 84 58Z"
+      fill="rgba(0,0,0,.16)"/>
+    <path d="M58 158 L58 332 M192 158 L192 332" stroke="rgba(0,0,0,.14)" stroke-width="3"/>
+    ${mini ? "" : text}
+    ${back && !mini ? `<rect x="104" y="300" width="42" height="16" fill="none" stroke="${ink}" stroke-width="2"/>
+      <text x="125" y="312" text-anchor="middle" font-size="10" letter-spacing="2" fill="${ink}">NT</text>` : ""}
+  </svg>`;
+}
+
+/* ===== ARARA ===== */
+const rail = document.getElementById("rail");
+PIECES.forEach((p,i)=>{
+  const d=document.createElement("div"); d.className="piece"; d.dataset.i=i;
+  d.setAttribute("role","button"); d.setAttribute("tabindex","0");
+  d.setAttribute("aria-label",p.name);
+  d.innerHTML = garmentSVG(p, p.colors[colorIdx[i]], false, false);
+  d.addEventListener("click",()=>{ i===focusIdx ? openIso() : fisicaArara.irPara(i); });
+  d.addEventListener("keydown",e=>{ if(e.key==="Enter") i===focusIdx?openIso():fisicaArara.irPara(i); });
+  rail.appendChild(d);
+});
+/* Arara física: posição contínua, balanço no cabide, nome troca ao
+   cruzar o centro. Igual ao vídeo: arrastar segue o dedo, soltar
+   desliza com momento e assenta na peça mais próxima. */
+const pendulos = criarPendulos(PIECES.length);
+/* tecido em faixas por peça: pano deformando, não placa rígida */
+const tecidos = [...rail.children].map((el,i)=>aplicarTecido(el,{
+  sombra:"drop-shadow(14px 22px 16px rgba(20,30,40,.28))", impulso: 26+i*7 }));
+document.getElementById("focusName").textContent =
+  PIECES[0].name+" — "+PIECES[0].colors[0][0];
+document.getElementById("railCounter").textContent =
+  "01 / "+String(PIECES.length).padStart(2,"0");
+const wrap = document.getElementById("railWrap");
+const espacamento = ()=>clampF(wrap.clientWidth*0.235, 138, 212);
+let velAntRail = 0;
+function renderRail(pos, vel, dt){
+  pendulos.passo(dt || 0.016, vel || 0, pos);
+  const accRail = dt ? ((vel||0)-velAntRail)/dt : 0; velAntRail = vel || 0;
+  const driveRail = driveTecido(vel || 0, accRail);
+  const esp = espacamento();
+  [...rail.children].forEach((el,i)=>{
+    const off = i-pos, a = Math.abs(off);
+    const sc = clampF(1.18-a*0.27, 0.56, 1.18);
+    const y = a*a*7;
+    el.style.transform =
+      `translateX(calc(-50% + ${off*esp}px)) translateY(${y}px) rotate(${pendulos.angulos[i]}deg) scale(${sc})`;
+    el.style.filter = a < 0.03 ? "none" :
+      `blur(${(Math.min(5,a*2.3)*FATOR_BLUR).toFixed(2)}px) brightness(${(1-Math.min(.09,a*.045)).toFixed(3)})`;
+    el.style.opacity = clampF(1-a*0.27, 0.34, 1).toFixed(3);
+    el.style.zIndex = 30-Math.round(a*3);
+    /* só deforma perto do foco; distante fica simples (celular fraco) */
+    if (tecidos[i]) tecidos[i].passo(dt || 0.016,
+      driveRail*clampF(1.15-a*0.28, 0.3, 1.15), a < 2.3);
+  });
+  const perto = clampF(Math.round(pos), 0, PIECES.length-1);
+  if (perto !== focusIdx){
+    focusIdx = perto;
+    const p = PIECES[focusIdx];
+    document.getElementById("focusName").textContent =
+      p.name+" — "+p.colors[colorIdx[focusIdx]][0];
+    document.getElementById("railCounter").textContent =
+      String(focusIdx+1).padStart(2,"0")+" / "+String(PIECES.length).padStart(2,"0");
+  }
+}
+const fisicaArara = criarArrastoFisico({
+  total: ()=>PIECES.length, inicial: 0,
+  render: renderRail,
+  ativoExtra: ()=>pendulos.ativo() || tecidos.some(t=>t && t.ativo())
+});
+fisicaArara.anexar(wrap, espacamento);
+function setFocus(i){ fisicaArara.irPara(i); }
+document.getElementById("railPrev").onclick=()=>setFocus(Math.round(fisicaArara.alvo)-1);
+document.getElementById("railNext").onclick=()=>setFocus(Math.round(fisicaArara.alvo)+1);
+document.getElementById("seeAvail").onclick=openIso;
+
+/* marquee (texto da marca do cliente) */
+const phrase="NEW DROPS • IT'S US, NEVER THEM • ";
+document.getElementById("marqueeInner").textContent=phrase.repeat(10);
+
+/* ===== VISTA ISOLADA ===== */
+const iso=document.getElementById("iso"), isoBig=document.getElementById("isoBig");
+const loopIso = criarLoopIso(()=>iso.classList.contains("on"));
+function renderIso(){
+  const p=PIECES[focusIdx];
+  isoBig.innerHTML=garmentSVG(p, p.colors[colorIdx[focusIdx]], side==="back", false);
+  loopIso.ligar(aplicarTecido(isoBig,{
+    sombra:"drop-shadow(30px 38px 26px rgba(20,30,40,.35))", impulso:30}));
+  document.getElementById("isoName").textContent=p.name;
+  document.getElementById("isoPrice").textContent=
+    money(p.price)+" — "+p.colors[colorIdx[focusIdx]][0];
+  document.getElementById("btnFront").classList.toggle("sel",side==="front");
+  document.getElementById("btnBack").classList.toggle("sel",side==="back");
+  const box=document.getElementById("isoColors"); box.innerHTML="";
+  p.colors.forEach((c,ci)=>{
+    const b=document.createElement("button");
+    b.className="mini"+(ci===colorIdx[focusIdx]?" sel":"");
+    b.innerHTML=garmentSVG(p,c,false,true);
+    b.setAttribute("aria-label","Cor "+c[0]);
+    b.title=c[0];
+    b.onclick=()=>{
+      colorIdx[focusIdx]=ci;
+      rail.children[focusIdx].innerHTML=garmentSVG(p,c,false,false);
+      tecidos[focusIdx]=aplicarTecido(rail.children[focusIdx],{
+        sombra:"drop-shadow(14px 22px 16px rgba(20,30,40,.28))", impulso:34});
+      fisicaArara.acordar(); renderIso();
+    };
+    box.appendChild(b);
+  });
+}
+function openIso(){
+  side="front"; renderIso();
+  iso.classList.add("on"); iso.setAttribute("aria-hidden","false");
+}
+function closeIso(){ /* volta para a arara no mesmo ponto */
+  iso.classList.remove("on"); iso.setAttribute("aria-hidden","true");
+  fisicaArara.acordar();
+}
+function flip(to){
+  if(side===to) return;
+  isoBig.classList.add("flip");
+  loopIso.impulso(to==="back" ? -52 : 52);
+  setTimeout(()=>{ side=to; renderIso(); isoBig.classList.remove("flip"); },280);
+}
+document.getElementById("isoClose").onclick=closeIso;
+let isoX=null;
+iso.addEventListener("pointerdown",e=>{ isoX=e.clientX; });
+iso.addEventListener("pointerup",e=>{
+  if(isoX===null) return; const dx=e.clientX-isoX; isoX=null;
+  if(Math.abs(dx)>52){ loopIso.impulso(dx*0.35); setFocus(focusIdx+(dx<0?1:-1)); renderIso(); }
+});
+document.getElementById("btnFront").onclick=()=>flip("front");
+document.getElementById("btnBack").onclick=()=>flip("back");
+document.getElementById("isoPrev").onclick=()=>{ setFocus(focusIdx-1); renderIso(); };
+document.getElementById("isoNext").onclick=()=>{ setFocus(focusIdx+1); renderIso(); };
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape") closeIso();
+  if(iso.classList.contains("on")){
+    if(e.key==="ArrowRight") document.getElementById("isoNext").click();
+    if(e.key==="ArrowLeft") document.getElementById("isoPrev").click();
+  }else{
+    if(e.key==="ArrowRight") setFocus(focusIdx+1);
+    if(e.key==="ArrowLeft") setFocus(focusIdx-1);
+  }
+});
+fisicaArara.acordar();
+</script>
+</body>
+</html>

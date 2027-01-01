@@ -1,0 +1,2652 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crie sua loja — Agente Lookbook</title>
+<style>
+:root{--ink:#111;--paper:#faf9f7;--line:#ddd8d2;--muted:#8a857e;--wall:#c9d2dc;--wall2:#dde5ec;--neon:#39ff5a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Helvetica Neue",Arial,sans-serif;background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;background:none;border:0;color:inherit}
+input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.eyebrow{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted)}
+/* ---------- tela do agente ---------- */
+#agente{min-height:100svh;display:flex;flex-direction:column}
+#agente header{display:flex;justify-content:space-between;align-items:center;padding:20px 28px;border-bottom:1px solid var(--line)}
+#agente header b{letter-spacing:.2em;font-size:13px;text-transform:uppercase}
+.hero{flex:1;display:grid;grid-template-columns:1.05fr .95fr;gap:0}
+.hero-txt{padding:56px 48px;border-right:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.hero-txt h1{font-size:clamp(44px,6vw,84px);font-weight:200;line-height:.98;letter-spacing:-.02em;margin:14px 0 18px}
+.hero-txt h1 em{font-style:normal;font-weight:600}
+.hero-txt p{color:var(--muted);font-size:16px;line-height:1.55;max-width:44ch}
+.passos{margin-top:34px;border-top:1px solid var(--line)}
+.passos div{display:flex;gap:16px;padding:13px 0;border-bottom:1px solid var(--line);font-size:14px}
+.passos span{color:var(--muted);font-size:12px;letter-spacing:.2em;padding-top:2px}
+.form{padding:56px 48px;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.form label{display:block}
+.form label>span{display:block;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.form textarea,.form input[type=text],.form input[type=tel]{width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px 16px;font-size:16px;resize:vertical}
+.form textarea{min-height:104px;line-height:1.45}
+.mods{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mod{border:1px solid var(--line);border-radius:14px;padding:16px;text-align:left;background:#fff;transition:border-color .3s,background .3s}
+.mod b{display:block;font-size:16px;font-weight:600;margin-bottom:4px}
+.mod small{color:var(--muted);line-height:1.4;display:block}
+.mod[aria-pressed=true]{border-color:var(--ink);background:#111;color:#fff}
+.mod[aria-pressed=true] small{color:#bbb}
+.dupla{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.criar{background:var(--ink);color:#fff;border-radius:999px;padding:18px;font-size:16px;font-weight:600;letter-spacing:.02em;transition:transform .25s}
+.criar:hover{transform:translateY(-2px)}
+.nota{font-size:12.5px;color:var(--muted);line-height:1.55}
+/* ---------- barra da prévia ---------- */
+#barra{display:none;position:sticky;top:0;z-index:60;background:rgba(250,249,247,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 20px;gap:10px;align-items:center;flex-wrap:wrap}
+#barra.on{display:flex}
+#barra .tag{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-right:auto}
+.pill{border:1px solid var(--ink);border-radius:999px;padding:10px 18px;font-size:14px;font-weight:600;background:#fff}
+.pill.preto{background:var(--ink);color:#fff}
+#copiado{font-size:13px;color:#1a7a33;opacity:0;transition:opacity .3s}
+#copiado.on{opacity:1}
+/* ---------- edição rápida ---------- */
+#editor{display:none;border-bottom:1px solid var(--line);padding:22px 28px;background:#fff}
+#editor.on{display:block}
+#editor h2{font-size:13px;letter-spacing:.24em;text-transform:uppercase;margin-bottom:16px}
+#editor .grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+#editor label>span{display:block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+#editor input{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:var(--paper)}
+.prod-linha{display:grid;grid-template-columns:1fr 110px;gap:8px;margin-bottom:8px}
+/* ---------- site gerado: comum ---------- */
+#site{display:none}
+#site.on{display:block}
+.topo{display:flex;justify-content:space-between;align-items:center;padding:20px 28px;font-size:12px;letter-spacing:.24em;text-transform:uppercase}
+.topo b{font-size:15px;letter-spacing:.14em}
+.zap{display:inline-block;background:var(--ink);color:#fff;border-radius:999px;padding:15px 26px;font-weight:600;text-decoration:none;text-align:center}
+.rodape{padding:26px 28px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;line-height:1.6}
+/* módulo 1 */
+.look-wrap{display:grid;grid-template-columns:1fr 340px;min-height:78svh}
+.look-palco{position:relative;overflow:hidden;border-right:1px solid var(--line);display:flex;flex-direction:column}
+.look-titulo{padding:34px 40px 0}
+.look-titulo h2{font-size:clamp(40px,5vw,68px);font-weight:200;letter-spacing:-.02em}
+.carrossel{flex:1;position:relative;min-height:430px;touch-action:pan-y;cursor:grab;
+  user-select:none;-webkit-user-select:none;overflow:hidden}
+.carrossel:active{cursor:grabbing}
+.figura{position:absolute;left:50%;bottom:64px;width:230px;cursor:none;
+  will-change:transform,filter,opacity}
+.figura svg,.figura img{pointer-events:none}
+#cursor-view{position:fixed;left:0;top:0;width:74px;height:74px;border-radius:50%;
+  background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:11px;letter-spacing:.24em;pointer-events:none;opacity:0;transition:opacity .25s;
+  z-index:95;will-change:transform}
+.figura svg{width:100%;height:auto;display:block}
+.regua{display:flex;align-items:center;gap:18px;padding:20px 40px;border-top:1px solid var(--line)}
+.regua .seta{width:42px;height:42px;border:1px solid var(--line);border-radius:50%;background:#fff;font-size:17px}
+.regua .trilha{flex:1;height:1px;background:var(--line);position:relative}
+.regua .trilha i{position:absolute;left:0;top:-1px;height:3px;background:var(--ink)}
+.regua .nome{font-size:13px;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.painel{padding:34px 30px;display:flex;flex-direction:column;gap:6px;background:#fff}
+.painel h3{font-size:24px;font-weight:300}
+.peca{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);transition:background .3s}
+.peca.destaque{background:#f3efe8}
+.peca .mini{width:46px;height:56px;border-radius:8px;flex:none}
+.peca .info{flex:1}.peca .info b{display:block;font-weight:500;font-size:15px}
+.peca .info span{color:var(--muted);font-size:13px}
+.peca .preco{font-weight:600}
+.bundle{margin-top:auto;padding-top:22px}
+.bundle .risco{color:var(--muted);text-decoration:line-through;margin-right:10px}
+.bundle .final{font-size:26px;font-weight:600}
+.bundle .zap{width:100%;margin-top:14px}
+.isolado{position:fixed;inset:0;background:rgba(250,249,247,.97);z-index:80;display:none;flex-direction:column;align-items:center;justify-content:center;padding:30px}
+.isolado.on{display:flex}
+.isolado .fechar{position:absolute;top:22px;right:28px;font-size:13px;letter-spacing:.22em;text-transform:uppercase}
+.isolado .palco{position:relative;width:min(320px,80vw)}
+.isolado .palco svg{width:100%;height:auto}
+.pin{position:absolute;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;font-size:14px;font-weight:600;transform:translate(-50%,-50%);box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.isolado .legenda{margin-top:18px;text-align:center}
+.isolado .legenda b{font-size:20px;font-weight:400;display:block}
+.isolado .legenda span{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--muted)}
+/* módulo 2 */
+.arara-fundo{background:linear-gradient(180deg,var(--wall2),var(--wall));min-height:82svh;display:flex;flex-direction:column;overflow:hidden}
+.arara-palco{flex:1;position:relative;min-height:460px;touch-action:pan-y;cursor:grab;
+  user-select:none;-webkit-user-select:none;overflow:hidden}
+.arara-palco:active{cursor:grabbing}
+.barra-metal{position:absolute;top:64px;left:4%;right:4%;height:5px;border-radius:3px;background:linear-gradient(180deg,#e8edf2,#9aa7b4);box-shadow:0 3px 8px rgba(20,30,40,.25)}
+.cabide{position:absolute;left:50%;top:52px;width:250px;cursor:pointer;
+  transform-origin:50% 12px;will-change:transform,filter,opacity}
+.cabide svg,.cabide img{pointer-events:none}
+.cabide svg{width:100%;height:auto;display:block;filter:drop-shadow(18px 26px 18px rgba(30,45,60,.28))}
+.arara-info{text-align:center;padding:8px 20px 30px}
+.arara-info .pill{display:inline-block;max-width:92vw;white-space:normal;line-height:1.35}
+.arara-info .nome{font-size:15px;margin-bottom:14px}
+.arara-info .nome b{font-weight:600}
+.marquee{background:var(--neon);overflow:hidden;white-space:nowrap;padding:13px 0;border-top:1px solid rgba(0,0,0,.15)}
+.marquee div{display:inline-block;animation:rola 18s linear infinite;font-weight:700;letter-spacing:.18em;text-transform:uppercase;font-size:14px}
+@keyframes rola{to{transform:translateX(-50%)}}
+.iso-arara{position:fixed;inset:0;background:linear-gradient(180deg,var(--wall2),var(--wall));z-index:80;display:none;flex-direction:column;align-items:center;justify-content:flex-start;padding:54px 16px calc(18px + env(safe-area-inset-bottom));overflow:hidden}
+.iso-arara.on{display:flex}
+.iso-arara .fechar{position:absolute;top:22px;right:28px;font-size:13px;letter-spacing:.22em;text-transform:uppercase}
+.iso-arara .palco{position:relative;width:min(340px,86vw);flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;transition:transform .3s cubic-bezier(.22,1,.36,1),filter .3s}
+.iso-arara .palco.virando{transform:rotateY(84deg) scale(.96);filter:blur(3px)}
+.iso-arara .palco>svg{width:100%;height:auto;filter:drop-shadow(24px 34px 22px rgba(30,45,60,.3))}
+.cores{position:absolute;right:2px;top:8px;display:flex;flex-direction:column;gap:8px;z-index:7}
+.cores::before{content:"";position:absolute;left:50%;top:-56px;width:1px;height:56px;background:rgba(20,30,40,.35)}
+.cor-mini{width:52px;border-radius:8px;padding:3px;background:rgba(255,255,255,.35);border:1px solid transparent;
+  transform-origin:50% -14px;animation:balancoMini 3.4s ease-in-out infinite alternate}
+.cor-mini:nth-child(2){animation-duration:3.9s;animation-delay:-1.2s}
+.cor-mini:nth-child(3){animation-duration:3.1s;animation-delay:-2s}
+.cor-mini:nth-child(4){animation-duration:4.2s;animation-delay:-.6s}
+@keyframes balancoMini{from{transform:rotate(-2.6deg)}to{transform:rotate(2.6deg)}}
+.cor-mini[aria-pressed=true]{border-color:var(--ink)}
+.cor-mini svg{width:100%;height:auto;display:block}
+.toggle{display:inline-flex;border:1px solid var(--ink);border-radius:999px;overflow:hidden;margin:10px 0 4px}
+.toggle button{padding:10px 24px;font-size:12px;letter-spacing:.2em;text-transform:uppercase}
+.toggle button[aria-pressed=true]{background:var(--ink);color:#fff}
+.iso-arara h3{font-size:22px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;text-align:center}
+.iso-arara .preco{font-size:18px;margin-top:6px}
+.seta-lado{position:absolute;top:36%;width:48px;height:48px;z-index:7;border:1px solid rgba(20,30,40,.4);border-radius:50%;background:rgba(255,255,255,.5);font-size:18px}
+/* celular fraco: FATOR_BLUR reduz o blur, arrasto e balanço continuam */
+@media(max-width:900px){
+ .hero{grid-template-columns:1fr}.hero-txt{border-right:0;padding:40px 26px 8px}.form{padding:26px}
+ .look-wrap{grid-template-columns:1fr}.look-palco{border-right:0}.painel{border-top:1px solid var(--line)}
+ .figura{width:180px}.cabide{width:212px}.cores{right:0;top:4px;flex-direction:column}.cores::before{display:none}.cor-mini{width:40px}
+ .dupla{grid-template-columns:1fr}
+}
+.foto-zona{border:1.5px dashed var(--line);border-radius:14px;padding:16px;background:#fff}
+.foto-btn{display:block;width:100%;background:var(--ink);color:#fff;border-radius:999px;padding:16px;font-size:15px;font-weight:600;text-align:center;cursor:pointer}
+.foto-acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.foto-acoes .foto-btn{display:flex;align-items:center;justify-content:center;min-height:54px;padding:14px 10px;line-height:1.25}
+.foto-btn.galeria{background:var(--paper);color:var(--ink);border:1.5px solid var(--ink)}
+.prod-foto-acoes{display:flex;gap:6px}
+/* editor é painel funcional: reveal da camada de efeitos nunca esconde ele */
+#editor .fx-revelar{opacity:1!important;transform:none!important;clip-path:none!important}
+.prod-foto-btn{display:flex;align-items:center;justify-content:center;min-height:44px;cursor:pointer;white-space:nowrap}
+.foto-tira{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.foto-tira figure{width:74px;text-align:center}
+.foto-tira img{width:74px;height:92px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.foto-tira figcaption{font-size:10.5px;color:var(--muted);margin-top:4px;line-height:1.3}
+.figura img.foto-real,.cabide img.foto-real{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:14px;display:block;box-shadow:0 24px 44px rgba(20,25,35,.22)}
+.cabide .gancho,.iso-arara .palco .gancho{width:72%;height:auto;display:block;margin:0 auto -14px;position:relative;z-index:2;pointer-events:none;filter:drop-shadow(6px 8px 6px rgba(30,45,60,.25))}
+.iso-arara .palco .gancho{width:46%;margin-bottom:-12px}
+.peca .mini img{width:100%;height:100%;object-fit:cover;border-radius:8px;display:block}
+.isolado .palco img.foto-real,.iso-arara .palco>img.foto-real{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:18px;display:block;box-shadow:0 30px 54px rgba(20,25,35,.28)}
+#antes-depois{position:fixed;inset:0;background:rgba(17,17,17,.94);z-index:90;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;color:#fff;overflow:auto}
+#antes-depois.on{display:flex}
+#antes-depois h2{font-weight:300;font-size:26px;margin-bottom:6px;text-align:center}
+#antes-depois .par{display:flex;gap:16px;margin:16px 0;flex-wrap:wrap;justify-content:center}
+#antes-depois figure{text-align:center}
+#antes-depois img{width:min(240px,42vw);aspect-ratio:4/5;object-fit:cover;border-radius:14px}
+#antes-depois figcaption{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#bbb;margin-top:8px}
+#ad-analise{max-width:52ch;text-align:center;color:#ddd;font-size:14px;line-height:1.6}
+#ad-analise .cor-dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin:0 4px;border:1px solid #fff6}
+#antes-depois .acoes{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap;justify-content:center}
+#aviso-link{display:none;width:100%;font-size:13px;color:#8a5a00;background:#fff6dd;border:1px solid #ecd9a0;border-radius:10px;padding:10px 14px;line-height:1.5}
+#aviso-link.on{display:block}
+.prod-linha{grid-template-columns:1fr 82px auto}
+.prod-foto-btn{border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--paper);font-size:13px;font-weight:600}
+/* peça recortada: só a roupa, transparência real, sem cartão */
+img.foto-real.recortada{object-fit:contain!important;border-radius:0!important;box-shadow:none!important;background:transparent}
+.figura img.foto-real.recortada{filter:drop-shadow(0 24px 34px rgba(20,25,35,.25))}
+.peca .mini img.recortada{object-fit:contain;background:linear-gradient(180deg,#eef2f6,#dbe3ec)}
+.foto-tira img.recortada{object-fit:contain;background:repeating-conic-gradient(#d8dde3 0 25%,#f4f6f8 0 50%) 0 0/16px 16px}
+/* catálogo universal (segmentos além de moda) */
+.catalogo{background:var(--cat-bg,#faf9f7);color:var(--cat-ink,#141414);min-height:82svh}
+.catalogo .cat-hero{padding:44px 28px 8px;text-align:center}
+.catalogo .cat-hero h2{font-size:clamp(34px,7vw,58px);font-weight:250;letter-spacing:-.02em}
+.catalogo .cat-hero p{color:var(--cat-muted,#777);margin-top:8px}
+.cat-busca{max-width:520px;margin:22px auto 0;display:flex;gap:8px;padding:0 20px}
+.cat-busca input{flex:1;border:1px solid var(--cat-line,#ddd);border-radius:999px;padding:14px 18px;font-size:16px;background:#fff;color:#141414}
+.cat-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:18px 20px 4px}
+.cat-chip{border:1px solid var(--cat-line,#ddd);border-radius:999px;padding:9px 16px;font-size:13px;font-weight:600;background:transparent;color:inherit;min-height:44px}
+.cat-chip[aria-pressed=true]{background:var(--cat-accent,#111);color:#fff;border-color:var(--cat-accent,#111)}
+.cat-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:16px;padding:22px 20px 110px;max-width:1080px;margin:0 auto}
+.cat-card{background:var(--cat-card,#fff);border:1px solid var(--cat-line,#e4e0da);border-radius:var(--cat-raio,18px);overflow:hidden;display:flex;flex-direction:column}
+.cat-foto{aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.cat-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.cat-foto img.recortada{object-fit:contain;padding:10px;filter:drop-shadow(0 16px 22px rgba(20,25,35,.25))}
+.cat-foto .inicial{font-size:64px;font-weight:200;color:rgba(255,255,255,.92)}
+.cat-info{padding:14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.cat-info b{font-size:15px}
+.cat-info small{color:var(--cat-muted,#777);line-height:1.4}
+.cat-preco{font-size:18px;font-weight:700;margin-top:auto;padding-top:8px}
+.cat-add{margin:0 14px 14px;background:var(--cat-accent,#111);color:#fff;border-radius:999px;padding:13px;font-weight:700;min-height:48px}
+.cat-barra{position:sticky;bottom:0;background:rgba(17,17,17,.94);color:#fff;padding:14px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;z-index:5}
+.cat-barra b{margin-right:auto}
+.cat-barra button{background:#fff;color:#111;border-radius:999px;padding:12px 20px;font-weight:700;min-height:48px}
+.cat-carrinho{padding:20px;max-width:640px;margin:0 auto 40px;background:var(--cat-card,#fff);border:1px solid var(--cat-line,#e4e0da);border-radius:var(--cat-raio,18px)}
+.cat-carrinho h3{margin-bottom:12px}
+.cat-item{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--cat-line,#eee)}
+.cat-item span{flex:1}
+.cat-item button{width:40px;height:40px;border:1px solid var(--cat-line,#ddd);border-radius:50%;font-size:17px}
+.cat-linha{display:flex;justify-content:space-between;padding:7px 0;font-size:15px}
+.cat-carrinho input,.cat-carrinho select{width:100%;border:1px solid var(--cat-line,#ddd);border-radius:12px;padding:12px;font-size:16px;margin:6px 0;background:#fff;color:#141414}
+.cat-finalizar{width:100%;background:var(--cat-accent,#111);color:#fff;border-radius:999px;padding:16px;font-weight:700;margin-top:12px;min-height:54px}
+.cat-vazio{text-align:center;color:var(--cat-muted,#777);padding:50px 20px}
+/* etapas do processamento da foto */
+#ad-etapas{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+#ad-etapas span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;border:1px solid #555;border-radius:999px;padding:7px 13px;color:#999;transition:all .3s}
+#ad-etapas span.rodando{color:#fff;border-color:#fff}
+#ad-etapas span.pronto{color:#111;background:#39ff5a;border-color:#39ff5a;font-weight:700}
+#ad-etapas span.falhou{color:#ffb3b3;border-color:#8a4a4a}
+#antes-depois img#ad-depois{background:repeating-conic-gradient(#cfd6de 0 25%,#eef2f6 0 50%) 0 0/22px 22px;object-fit:contain}
+#ad-alternar{font-size:13px;color:#ddd;text-decoration:underline;text-underline-offset:3px;padding:10px}
+/* giro 360 + zoom na vista isolada */
+.iso-arara .palco{perspective:1100px}
+.giro-palco{position:relative;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.giro-palco:active{cursor:grabbing}
+.giro-peca{position:relative;transform-style:preserve-3d;will-change:transform}
+/* sem backface-visibility: quem troca a face é o ângulo (aplicarGiro) */
+.giro-face{position:relative;display:flex;flex-direction:column;align-items:center}
+.giro-face.verso{position:absolute;inset:0;transform:rotateY(180deg)}
+.giro-face img.foto-real{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:18px;display:block;box-shadow:0 30px 54px rgba(20,25,35,.28)}
+.giro-face img.foto-real.recortada{aspect-ratio:auto;width:auto;max-width:min(78vw,330px);max-height:50svh;object-fit:contain;margin:0 auto}
+.iso-arara h3{margin-top:6px;max-width:92vw}
+.iso-arara .zap{max-width:92vw;text-align:center}
+.giro-face>svg{width:100%;height:auto;display:block;filter:drop-shadow(24px 34px 22px rgba(30,45,60,.3))}
+.zoom-acoes{position:static;display:flex;flex-direction:row;gap:8px;z-index:6;margin-top:8px}
+.zoom-acoes button{width:48px;height:48px;border-radius:50%;border:1px solid rgba(20,30,40,.4);background:rgba(255,255,255,.72);font-size:20px;font-weight:600}
+.giro-dica{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#4a5866;margin-top:10px;text-align:center}
+.isolado .palco{touch-action:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.cor-mini{animation:none}}
+  .tecido-canvas{position:absolute;pointer-events:none}
+  /* uma peça = uma renderização: com canvas de tecido ativo, o
+     svg/img original NUNCA aparece junto (nem no primeiro frame) */
+  .tecido-fonte{visibility:hidden!important}
+  /* ---------- RODA DE TÊNIS (Try the Look) ---------- */
+  .roda-sec{border-top:1px solid var(--line);padding:54px 4vw 0;position:relative;overflow:hidden;background:#faf9f7}
+  .roda-grade{display:grid;grid-template-columns:260px 1fr 200px;align-items:center;min-height:420px;gap:20px}
+  .roda-info .nome{font-size:clamp(36px,4.6vw,64px);font-weight:300;letter-spacing:-.02em;line-height:1.02}
+  .roda-info .preco{font-size:19px;margin:14px 0 6px}
+  .roda-info .contador{margin-top:26px;font-size:12px;letter-spacing:.26em;color:var(--muted)}
+  .roda-palco{position:relative;height:420px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+  .roda-palco:active{cursor:grabbing}
+  .roda-item{position:absolute;left:50%;top:50%;width:min(340px,72vw);will-change:transform,filter,opacity}
+  .roda-item svg,.roda-item img{width:100%;display:block;pointer-events:none;filter:drop-shadow(0 34px 22px rgba(0,0,0,.22))}
+  .roda-tamanhos h3{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;font-weight:500}
+  .roda-grade-tam{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .roda-grade-tam button{border:1px solid var(--line);padding:12px 0;font-size:14px;background:#fff;min-height:44px}
+  .roda-grade-tam button.sel{background:#111;color:#fff;border-color:#111}
+  .roda-arraste{border-top:1px solid var(--line);padding:18px 0 24px;text-align:center;font-size:11px;letter-spacing:.42em;color:var(--muted);text-transform:uppercase}
+  .roda-zap{display:inline-block;margin-top:16px;background:#111;color:#fff;padding:14px 22px;border-radius:999px;text-decoration:none;font-size:14px}
+  @media(max-width:900px){.roda-grade{grid-template-columns:1fr;min-height:0}.roda-palco{height:340px;order:-1}.roda-item{width:min(260px,72vw)}}
+</style>
+</head>
+<body data-fx-pagina="agente">
+
+<!-- ============ TELA DO AGENTE ============ -->
+<main id="agente">
+  <header data-fx-header><b>Agente Lookbook</b><span class="eyebrow">Você joga a ideia · ele cria</span></header>
+  <div class="hero">
+    <section class="hero-txt">
+      <span class="eyebrow">Loja interativa em segundos</span>
+      <h1 data-fx-titulo>Descreva sua loja.<br><em>Veja ela pronta.</em></h1>
+      <p>Pra quem vende <b>roupas e calçados</b>: escreva a ideia do seu jeito e o agente monta o site no modelo lookbook — carrossel de looks com roda de tênis ou arara de peças no cabide — com seus produtos, seus preços e botão de pedido no seu WhatsApp. Depois é só copiar o link e mandar pra quem quiser.</p>
+      <div class="passos">
+        <div><span>01</span> Você descreve a loja e os produtos</div>
+        <div><span>02</span> O agente gera o site na hora, aqui mesmo</div>
+        <div><span>03</span> Você copia o link — quem abrir, encontra a loja pronta</div>
+      </div>
+    </section>
+    <form class="form" id="form">
+      <label><span>Descreva sua loja</span>
+        <textarea id="ideia" placeholder="Ex.: loja de roupas e tênis em Sua Cidade. Camiseta Oversized R$ 119, Moletom Hoodie R$ 189, Tênis Runner R$ 299"></textarea>
+      </label>
+      <div>
+        <span class="eyebrow" style="display:block;margin-bottom:8px">Modelo do site</span>
+        <div class="mods">
+          <button type="button" class="mod" id="mod-look" aria-pressed="true"><b>Try the Look</b><small>Looks de roupas + roda de tênis, kit com 10% off</small></button>
+          <button type="button" class="mod" id="mod-arara" aria-pressed="false"><b>Arara</b><small>Peças no cabide balançando, giro 360° e zoom na malha</small></button>
+        </div>
+      </div>
+      <div class="dupla">
+        <label><span>Nome da loja</span><input type="text" id="nome" placeholder="Ex.: Acre Street"></label>
+        <label><span>WhatsApp (opcional)</span><input type="tel" id="whats" placeholder="(00) 90000-0000"></label>
+      </div>
+      <div class="foto-zona">
+        <div class="foto-acoes">
+          <label class="foto-btn" for="foto-input">📷 Fotografar</label>
+          <label class="foto-btn galeria" for="foto-input-galeria">🖼️ Enviar da galeria</label>
+        </div>
+        <input type="file" id="foto-input" accept="image/*" capture="environment" multiple hidden>
+        <input type="file" id="foto-input-galeria" accept="image/*" multiple hidden>
+        <div class="foto-tira" id="fotos-agente"></div>
+        <p class="nota" style="margin-top:10px">Fotografe agora ou envie da galeria do celular — uma foto por produto, pode escolher várias de uma vez. A IA recorta só a peça (tira fundo e pessoa), identifica o produto e ela entra solta no cabide, balançando. O recorte roda no seu aparelho; só uma cópia pequena vai pra identificação. <span class="recorte-status"></span> A foto fica no seu aparelho e não vai dentro do link.</p>
+      </div>
+      <button class="criar" type="submit">Criar meu site</button>
+      <button class="pill" id="btn-continuar" type="button" style="display:none">Continuar minha loja salva neste aparelho</button>
+      <p class="nota">É uma prévia gerada na hora, no seu aparelho. As figuras desenhadas marcam o lugar das fotos reais das suas peças, que entram na versão final. Nada é publicado sem você mandar o link.</p>
+    </form>
+  </div>
+</main>
+
+<!-- ============ BARRA + EDITOR + SITE GERADO ============ -->
+<div id="barra">
+  <span class="tag" id="barra-tag">Prévia do seu site</span>
+  <span id="copiado">Link copiado</span>
+  <div id="aviso-link" role="status"></div>
+  <button class="pill" id="btn-editar" type="button">Editar</button>
+  <button class="pill preto" id="btn-link" type="button">Copiar link do site</button>
+  <button class="pill" id="btn-criar-meu" type="button" style="display:none">Criar o meu</button>
+</div>
+
+<section id="editor" aria-label="Edição rápida">
+  <h2>Edição rápida — a prévia e o link atualizam ao vivo</h2>
+  <div class="grade">
+    <label><span>Nome da loja</span><input type="text" id="ed-nome"></label>
+    <label><span>WhatsApp</span><input type="tel" id="ed-whats"></label>
+    <label style="display:none"><span>Segmento</span><select id="ed-segmento" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:var(--paper)"></select></label>
+    <label style="display:none"><span>Estilo visual</span><select id="ed-estilo" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:var(--paper)"></select></label>
+    <label><span>Modelo da loja</span><select id="ed-modulo" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:var(--paper)">
+      <option value="look">Try the Look (roupas + roda de tênis)</option>
+      <option value="arara">Arara 360° (peças no cabide)</option>
+    </select></label>
+    <label style="display:none"><span>Cupom da loja (código / % off)</span>
+      <span style="display:flex;gap:8px"><input type="text" id="ed-cupom" placeholder="Ex.: BEMVINDO" style="flex:1">
+      <input type="number" id="ed-cupom-pct" min="0" max="90" placeholder="%" style="width:84px"></span></label>
+    <div><span class="eyebrow" style="display:block;margin-bottom:8px">Produtos e preços (R$)</span><div id="ed-produtos"></div>
+    <div class="foto-acoes" style="margin-top:12px">
+      <label class="foto-btn" for="foto-input-ed">📷 Fotografar</label>
+      <label class="foto-btn galeria" for="foto-input-ed-galeria">🖼️ Enviar da galeria</label>
+    </div>
+    <input type="file" id="foto-input-ed" accept="image/*" capture="environment" multiple hidden>
+    <input type="file" id="foto-input-ed-galeria" accept="image/*" multiple hidden>
+    <div class="foto-tira" id="fotos-editor"></div>
+    <button class="pill" id="btn-baixar-fotos" type="button" style="margin-top:12px;display:none">Baixar fotos tratadas</button>
+    <div style="margin-top:18px;border-top:1px solid var(--line);padding-top:16px">
+      <span class="eyebrow" style="display:block;margin-bottom:8px">Publicar minha loja</span>
+      <p class="nota" id="plano-resumo" style="display:none"></p>
+      <label><span>Endereço da loja</span><input type="text" id="pub-slug" placeholder="minha-loja"></label>
+      <label style="margin-top:8px"><span>Senha do lojista (protege painel e edições)</span>
+        <input type="password" id="pub-senha" placeholder="mínimo 6 caracteres"></label>
+      <button class="pill preto" id="btn-publicar" type="button" style="margin-top:12px">Publicar loja</button>
+      <p class="nota" id="pub-status" style="margin-top:10px" role="status"></p>
+    </div>
+    <p class="nota" style="margin-top:10px">Você fotografa ou envia da galeria: a peça é recortada sozinha (sem fundo, sem pessoa), a IA reconhece nome, categoria, cor e descrição, e ela entra balançando no cabide — toque nela pra girar 360° e dar zoom na malha. Mandou outra foto da mesma peça pelo botão dela? Entra como costas no giro. <span class="recorte-status"></span></p></div>
+  </div>
+</section>
+
+<div id="site"></div>
+
+<div id="cursor-view" aria-hidden="true">VIEW</div>
+<div id="antes-depois" role="dialog" aria-label="Foto tratada">
+  <h2 id="ad-titulo">Sua peça, recortada e pronta</h2>
+  <div class="par">
+    <figure><img id="ad-antes" alt="Foto original"><figcaption>Antes</figcaption></figure>
+    <figure><img id="ad-depois" alt="Peça recortada, só a roupa"><figcaption id="ad-depois-legenda">Recortando…</figcaption></figure>
+  </div>
+  <div id="ad-etapas" aria-live="polite">
+    <span id="etapa-recorte">✂️ Recortando a peça</span>
+    <span id="etapa-ia">🤖 Identificando</span>
+    <span id="etapa-pronta">✨ Reconstruindo</span>
+  </div>
+  <p id="ad-analise"></p>
+  <div class="acoes">
+    <button class="pill preto" id="ad-usar" type="button" style="background:#fff;color:#111;border-color:#fff">Usar no site</button>
+    <button id="ad-alternar" type="button" style="display:none">usar a foto inteira</button>
+    <button id="ad-recortar-denovo" type="button" style="display:none">✂️ Tentar recortar só a peça de novo</button>
+    <button class="pill" id="ad-descartar" type="button" style="color:#111">Descartar</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ===== FÍSICA DE INTERAÇÃO (padrão do vídeo) =====
+   Arrasto 1:1 seguindo o dedo/mouse, posição contínua (float),
+   momento ao soltar, atrito e snap elástico para o item mais
+   próximo. Blur/escala/opacity contínuos pela distância ao centro.
+   Celular fraco reduz o blur; nunca desliga arrasto/balanço. */
+const REDUZIR_MOV = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const APARELHO_FRACO = (navigator.hardwareConcurrency||8) <= 4 ||
+  (navigator.connection && navigator.connection.saveData);
+const FATOR_BLUR = APARELHO_FRACO ? 0.35 : 1;
+const clampF = (v,a,b)=>Math.max(a,Math.min(b,v));
+
+function criarArrastoFisico(op){
+  const st = {pos:op.inicial||0, vel:0, alvo:op.inicial||0, arrastando:false,
+    raf:0, ultimo:0, amostras:[], inicioX:0, inicioPos:0, moveu:0,
+    ponteiro:null, soltouEm:0, ac:null};
+  const maximo = ()=>Math.max(0, op.total()-1);
+  const borracha = p=>{ const m=maximo();
+    return p<0 ? p*0.35 : p>m ? m+(p-m)*0.35 : p; };
+  function quadro(t){
+    st.raf = 0;
+    const dt = clampF((t-st.ultimo)/1000, 0.001, 0.05); st.ultimo = t;
+    if (!st.arrastando){
+      const k = REDUZIR_MOV ? 160 : 115, c = REDUZIR_MOV ? 26 : 17.5;
+      const acc = k*(st.alvo-st.pos) - c*st.vel;
+      st.vel += acc*dt; st.pos += st.vel*dt;
+      if (Math.abs(st.alvo-st.pos) < 0.0006 && Math.abs(st.vel) < 0.004){
+        st.pos = st.alvo; st.vel = 0;
+      }
+    }
+    op.render(st.pos, st.vel, dt);
+    const balancando = op.ativoExtra ? op.ativoExtra() : false;
+    if (st.arrastando || st.pos !== st.alvo || st.vel !== 0 || balancando)
+      st.raf = requestAnimationFrame(quadro);
+    else if (op.aoAssentar) op.aoAssentar(Math.round(st.pos));
+  }
+  function acordar(){
+    if (!st.raf){ st.ultimo = performance.now(); st.raf = requestAnimationFrame(quadro); }
+  }
+  function irPara(i){
+    st.alvo = clampF(Math.round(i), 0, maximo()); acordar();
+  }
+  function anexar(el, pxPorItem){
+    st.ac = new AbortController();
+    const sinal = {signal: st.ac.signal};
+    el.addEventListener("pointerdown", e=>{
+      if (e.button !== undefined && e.button > 0) return;
+      st.arrastando = true; st.ponteiro = e.pointerId;
+      st.inicioX = e.clientX; st.inicioPos = st.pos; st.moveu = 0;
+      st.vel = 0; st.amostras = [{t:performance.now(), pos:st.pos}];
+      try{ el.setPointerCapture(e.pointerId); }catch(_){}
+      acordar();
+    }, sinal);
+    el.addEventListener("pointermove", e=>{
+      if (!st.arrastando || e.pointerId !== st.ponteiro) return;
+      const dx = e.clientX - st.inicioX;
+      st.moveu = Math.max(st.moveu, Math.abs(dx));
+      st.pos = borracha(st.inicioPos - dx/pxPorItem());
+      const agora = performance.now();
+      st.amostras.push({t:agora, pos:st.pos});
+      while (st.amostras.length > 2 && agora-st.amostras[0].t > 110) st.amostras.shift();
+      const velha = st.amostras[0], dtv = (agora-velha.t)/1000;
+      st.vel = dtv > 0.01 ? (st.pos-velha.pos)/dtv : 0;
+      acordar();
+    }, sinal);
+    const soltar = e=>{
+      if (!st.arrastando || (e.pointerId !== undefined && e.pointerId !== st.ponteiro)) return;
+      st.arrastando = false; st.ponteiro = null; st.soltouEm = performance.now();
+      /* momento: projeta onde o gesto pararia e assenta no mais próximo */
+      const projecao = REDUZIR_MOV ? st.pos : st.pos + clampF(st.vel,-6,6)*0.30;
+      st.alvo = clampF(Math.round(projecao), 0, maximo());
+      acordar();
+    };
+    el.addEventListener("pointerup", soltar, sinal);
+    el.addEventListener("pointercancel", soltar, sinal);
+    /* clique depois de arrastar não abre nada */
+    el.addEventListener("click", e=>{
+      if (st.moveu > 7 && performance.now()-st.soltouEm < 350){
+        e.preventDefault(); e.stopPropagation(); st.moveu = 0;
+      }
+    }, {capture:true, signal:st.ac.signal});
+    let travaRoda = 0;
+    el.addEventListener("wheel", e=>{
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (Math.abs(delta) < 6) return;
+      e.preventDefault();
+      const agora = performance.now();
+      if (agora-travaRoda < 320) return;
+      travaRoda = agora;
+      irPara(Math.round(st.alvo) + (delta > 0 ? 1 : -1));
+    }, {passive:false, signal:st.ac.signal});
+  }
+  function destruir(){
+    if (st.raf) cancelAnimationFrame(st.raf);
+    if (st.ac) st.ac.abort();
+    st.raf = 0;
+  }
+  return {st, irPara, anexar, destruir, acordar,
+    get pos(){ return st.pos; }, get alvo(){ return st.alvo; }};
+}
+
+/* Balanço pendular no cabide: origem no gancho, inércia conforme a
+   velocidade do arrasto, atraso por peça e amortecimento até parar. */
+function criarPendulos(n){
+  const ang = new Array(n).fill(0), velA = new Array(n).fill(0);
+  let velAnterior = 0;
+  return {
+    angulos: ang,
+    ativo(){ return ang.some((a,i)=>Math.abs(a) > 0.02 || Math.abs(velA[i]) > 0.05); },
+    passo(dt, velPos, pos){
+      if (REDUZIR_MOV){ ang.fill(0); velA.fill(0); velAnterior = velPos; return; }
+      const accPos = dt > 0 ? (velPos-velAnterior)/dt : 0;
+      velAnterior = velPos;
+      const alvoBase = clampF(clampF(-velPos*3.4, -11, 11) + clampF(-accPos*0.3, -5, 5), -14, 14);
+      for (let i=0;i<n;i++){
+        const dist = Math.abs(i-pos);
+        const alvo = alvoBase * clampF(1.15-dist*0.16, 0.35, 1.15);
+        const k = 30 + (i%3)*5 - Math.min(8, dist*2);   /* atraso dos vizinhos */
+        const acc = k*(alvo-ang[i]) - 4.2*velA[i];
+        velA[i] += acc*dt; ang[i] += velA[i]*dt;
+        if (Math.abs(ang[i]) < 0.01 && Math.abs(velA[i]) < 0.02){ ang[i]=0; velA[i]=0; }
+      }
+    }
+  };
+}
+
+/* Celular fraco: reduz blur sem desligar a experiência */
+if ((navigator.hardwareConcurrency||8) <= 2 || (navigator.connection && navigator.connection.saveData)) document.body.classList.add("leve");
+
+const $ = s => document.querySelector(s);
+const BRL = v => v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const CORES = ["#22252b","#e8e2d6","#7a4a2b","#3c5a78","#8a2f2f","#4a6741","#c9a227","#5b4a7a"];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- extração de produtos da ideia ---------- */
+/* ===== TECIDO EM FAIXAS (pano de verdade, não placa rígida) =====
+   A peça — desenho SVG OU foto real do cliente — é fatiada em
+   faixas horizontais desenhadas em canvas. Cada faixa tem mola
+   própria: o topo preso no cabide quase não move, a barra balança
+   mais e com atraso de fase crescente conforme a altura. Arrastar
+   rápido faz o tecido "arrastar atrás" (lag), formar curva em S e
+   assentar ondulando até parar, como roupa real em movimento.
+   Girar a peça inteira como corpo duro está ERRADO neste modelo.
+   Celular fraco: menos faixas, deformação nunca desligada. */
+const FAIXAS_TECIDO = APARELHO_FRACO ? 12 : 20;
+function ondaTecido(n){
+  const x = new Float64Array(n), v = new Float64Array(n);
+  let alvo = 0;
+  return {
+    x, v,
+    get alvo(){ return alvo; },
+    impulso(forca){ for (let i=0;i<n;i++) v[i] += forca*Math.pow(i/(n-1),1.7); },
+    ativo(){
+      if (Math.abs(alvo) > 0.08) return true;
+      for (let i=0;i<n;i++) if (Math.abs(x[i]) > 0.05 || Math.abs(v[i]) > 0.6) return true;
+      return false;
+    },
+    passo(dt, drive){
+      alvo = REDUZIR_MOV ? drive*0.15 : drive;
+      let restante = clampF(dt, 0.001, 0.05);
+      while (restante > 0){
+        const h = Math.min(restante, 0.008); restante -= h;
+        for (let i=1;i<n;i++){
+          const f = i/(n-1);
+          const k = 170*Math.pow(20/170, f);        /* topo duro/rápido, barra mole/lenta */
+          const c = 2*(0.26+0.18*f)*Math.sqrt(k);   /* pouco amortecido: ondula e assenta */
+          const meta = alvo*Math.pow(f, 1.7);       /* topo ~0, barra máxima */
+          v[i] += (k*(meta-x[i]) - c*v[i])*h;
+          x[i] += v[i]*h;
+        }
+        x[0] = 0; v[0] = 0;                          /* preso no cabide */
+      }
+    }
+  };
+}
+/* Drive do tecido a partir do arrasto: velocidade + aceleração.
+   Arrastou pra direita (vel<0), a barra fica pra trás (esquerda). */
+function driveTecido(vel, acc){
+  return clampF(clampF(vel*30, -66, 66) + clampF(acc*5, -34, 34), -78, 78);
+}
+/* Troca o svg/img da peça por canvas fatiado, mesmo tamanho/posição.
+   Foto real entra igual (drawImage por faixa, recorte cover);
+   SVG é rasterizado uma vez. Sombra acompanha a deformação. */
+function aplicarTecido(el, op){
+  op = op || {};
+  const fonte = el.querySelector(op.fonte || "svg,img");
+  if (!fonte) return null;
+  /* esconde o original JÁ, antes da rasterização: sem piscar a
+     peça dura e sem depender de dimensionar() dar certo no onload
+     (era o bug das duas camisas: canvas desenhando + svg visível).
+     ATENÇÃO: o clone pra rasterizar tem que ir SEM essa ocultação,
+     senão o raster nasce transparente (bug da arara vazia, 31/12) */
+  fonte.classList.add("tecido-fonte");
+  fonte.style.visibility = "hidden";
+  const ehFoto = fonte.tagName === "IMG";
+  const recortada = ehFoto && fonte.classList.contains("recortada");
+  const canvas = document.createElement("canvas");
+  canvas.className = "tecido-canvas";
+  canvas.setAttribute("aria-hidden", "true");
+  if (op.sombra) canvas.style.filter = op.sombra;
+  fonte.after(canvas); /* canvas entra já; o original já está oculto */
+  const onda = ondaTecido(FAIXAS_TECIDO);
+  if (op.impulso) onda.impulso(op.impulso);
+  let img = null, pronto = false, desenhado = false;
+  let dimensionado = false, falhou = false, verificado = false;
+  let cssW = 0, cssH = 0, vigia = 0, tentativasVigia = 0;
+  /* peça NUNCA some: se o canvas não desenhar de verdade, o
+     original volta visível e o tecido desliga nesta peça */
+  function restaurarOriginal(){
+    if (falhou) return;
+    falhou = true; pronto = false;
+    clearTimeout(vigia);
+    canvas.remove();
+    fonte.classList.remove("tecido-fonte");
+    fonte.style.visibility = "";
+  }
+  function tamanhoFonte(){
+    /* svg NÃO tem offsetWidth/offsetHeight/offsetLeft (undefined):
+       era o outro metade do bug — dimensionar() sempre falhava
+       pra peça desenhada e o canvas ficava 300x150 sem posição */
+    if (!fonte.getClientRects().length) return [0,0]; /* ainda oculto (display:none) */
+    const cs = getComputedStyle(fonte);
+    let w = fonte.offsetWidth || parseFloat(cs.width) || 0;
+    let h = fonte.offsetHeight || parseFloat(cs.height) || 0;
+    if ((!w || !h) && el.clientWidth){
+      w = w || el.clientWidth;
+      const vb = fonte.viewBox && fonte.viewBox.baseVal;
+      const r = (vb && vb.width) ? vb.height/vb.width
+        : (fonte.naturalWidth ? fonte.naturalHeight/fonte.naturalWidth : 1.25);
+      h = h || w*r;
+    }
+    return [w,h];
+  }
+  function dimensionar(){
+    if (falhou) return false;
+    const [w,h] = tamanhoFonte();
+    if (!w || !h) return false;
+    cssW = w; cssH = h;
+    const dpr = Math.min(window.devicePixelRatio || 1, APARELHO_FRACO ? 1.25 : 2);
+    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+    canvas.style.width = w+"px"; canvas.style.height = h+"px";
+    /* posição relativa ao offsetParent do canvas (offsetLeft da
+       fonte é relativo a outro pai e jogava a peça pro canto) */
+    let px = 0, py = 0, no = fonte;
+    const paiCanvas = canvas.offsetParent;
+    while (no && no !== paiCanvas){ px += no.offsetLeft || 0; py += no.offsetTop || 0; no = no.offsetParent; }
+    canvas.style.left = px+"px";
+    canvas.style.top = py+"px";
+    dimensionado = true;
+    return true;
+  }
+  function temPixel(){
+    try{
+      const ctx = canvas.getContext("2d");
+      const d = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      for (let i=3;i<d.length;i+=16) if (d[i] > 8) return true;
+      return false;
+    }catch(e){ return true; /* sem leitura, não derruba o tecido */ }
+  }
+  function desenhar(){
+    if (falhou || !pronto || !dimensionado || !canvas.width) return;
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    const escalaX = W/(cssW || W);
+    /* enquadramento: foto = cover (como o CSS), svg = meet */
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    if (!iw || !ih){ restaurarOriginal(); return; }
+    let sx=0, sy=0, sw=iw, sh=ih, dx=0, dy=0, dw=W, dh=H;
+    const rImg = iw/ih, rBox = W/H;
+    if (ehFoto && !recortada){
+      if (rImg > rBox){ sw = ih*rBox; sx = (iw-sw)/2; }
+      else { sh = iw/rBox; sy = (ih-sh)/2; }
+    } else {
+      if (rImg > rBox){ dh = W/rImg; dy = (H-dh)/2; }
+      else { dw = H*rImg; dx = (W-dw)/2; }
+    }
+    ctx.clearRect(0, 0, W, H);
+    if (ehFoto && !recortada && ctx.roundRect){ /* mantém os cantos arredondados da foto */
+      ctx.save(); ctx.beginPath();
+      ctx.roundRect(0, 0, W, H, 14*escalaX); ctx.clip();
+    }
+    const n = FAIXAS_TECIDO, alturaFaixa = dh/n;
+    for (let i=0;i<n;i++){
+      const f = i/(n-1);
+      const off = onda.x[i]*escalaX;
+      const inclina = i>0 ? (onda.x[i]-onda.x[i-1])*escalaX : 0;
+      const yDestino = dy + i*alturaFaixa + Math.abs(off)*0.05*f; /* barra desce um tico ao balançar */
+      ctx.save();
+      if (op.espelhar){ ctx.translate(W,0); ctx.scale(-1,1); }
+      ctx.drawImage(img,
+        sx, sy + sh*i/n, sw, sh/n + 1,
+        dx + off, yDestino, dw + inclina*0.35, alturaFaixa + 1.5);
+      /* dobra do pano: faixa inclinada ganha sombra/luz sutil */
+      const sombra = clampF(inclina*0.010, -0.16, 0.16);
+      if (Math.abs(sombra) > 0.008){
+        ctx.globalCompositeOperation = "source-atop";
+        ctx.fillStyle = sombra > 0 ? `rgba(0,0,0,${sombra})` : `rgba(255,255,255,${-sombra})`;
+        ctx.fillRect(dx + off - 2, yDestino, dw + 4, alturaFaixa + 1.5);
+      }
+      ctx.restore();
+    }
+    if (ehFoto && !recortada && ctx.roundRect) ctx.restore();
+    desenhado = true;
+    if (!verificado){
+      verificado = true;
+      if (!temPixel()) restaurarOriginal(); /* raster transparente: original de volta */
+    }
+  }
+  /* vigia: em poucos segundos, ou o canvas desenhou pixel de
+     verdade, ou o original volta — sem caminho de peça invisível */
+  function vigiar(){
+    if (falhou || !canvas.isConnected) return;
+    if (desenhado && temPixel()) return;
+    if (!fonte.getClientRects().length && ++tentativasVigia < 12){
+      vigia = setTimeout(vigiar, 1500); return; /* ainda não entrou na tela */
+    }
+    if (pronto && dimensionar()){ desenhar(); if (!falhou && temPixel()) return; }
+    restaurarOriginal();
+  }
+  vigia = setTimeout(vigiar, 3000);
+  const im = new Image();
+  im.onload = ()=>{
+    if (falhou) return;
+    img = im; pronto = true;
+    if (dimensionar()) desenhar(); /* se falhar, passo()/vigia tentam de novo */
+  };
+  im.onerror = restaurarOriginal; /* sem raster: devolve o original, sem duplicar */
+  if (ehFoto) im.src = fonte.currentSrc || fonte.src;
+  else {
+    const clone = fonte.cloneNode(true);
+    clone.classList.remove("tecido-fonte");
+    clone.removeAttribute("style");
+    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    const vb = fonte.viewBox && fonte.viewBox.baseVal;
+    if (vb && vb.width){ clone.setAttribute("width", vb.width*2); clone.setAttribute("height", vb.height*2); }
+    im.src = "data:image/svg+xml;charset=utf-8," +
+      encodeURIComponent(new XMLSerializer().serializeToString(clone));
+  }
+  /* ===== DESINTEGRAÇÃO / RECONSTRUÇÃO EM PARTÍCULAS =====
+     A peça se desfaz no pigmento dela e se reconstrói com
+     movimento (pedido do você pelo nome, vídeo particle
+     disintegration): partículas amostradas da própria imagem
+     (foto do cliente ou desenho), cor real de cada ponto.
+     Transição é partícula; estado vivo continua tecido em
+     faixas dobrando ao arrastar. Celular fraco: menos
+     partículas, nunca desliga nem some com a peça. */
+  let animPart = 0, camadaPart = null;
+  function amostrarParticulas(){
+    if (!img || !dimensionado) return null;
+    const teto = APARELHO_FRACO ? 1100 : 2600;
+    let passoPx = APARELHO_FRACO ? 7 : 5;
+    const area = cssW*cssH;
+    while (area/(passoPx*passoPx) > teto*1.6) passoPx++;
+    const mini = document.createElement("canvas");
+    mini.width = Math.max(2, Math.round(cssW/passoPx));
+    mini.height = Math.max(2, Math.round(cssH/passoPx));
+    const mctx = mini.getContext("2d", {willReadFrequently:true});
+    /* mesmo enquadramento do desenhar(): foto cover, svg meet */
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    const rImg = iw/ih, rBox = cssW/cssH;
+    let sx=0, sy=0, sw=iw, sh=ih, dx=0, dy=0, dw=mini.width, dh=mini.height;
+    if (ehFoto && !recortada){
+      if (rImg > rBox){ sw = ih*rBox; sx = (iw-sw)/2; }
+      else { sh = iw/rBox; sy = (ih-sh)/2; }
+    } else {
+      if (rImg > rBox){ dh = mini.width/rImg; dy = (mini.height-dh)/2; }
+      else { dw = mini.height*rImg; dx = (mini.width-dw)/2; }
+    }
+    mctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+    let dados;
+    try{ dados = mctx.getImageData(0,0,mini.width,mini.height).data; }
+    catch(e){ return null; }
+    const lista = [];
+    for (let y=0;y<mini.height;y++) for (let x=0;x<mini.width;x++){
+      const i = (y*mini.width+x)*4;
+      if (dados[i+3] < 40) continue;
+      lista.push({
+        x: x*passoPx, y: y*passoPx,
+        cor: `rgba(${dados[i]},${dados[i+1]},${dados[i+2]},${(dados[i+3]/255).toFixed(2)})`,
+        atraso: (x/mini.width)*0.38 + Math.random()*0.10,
+        dx: (Math.random()-0.28)*90, dy: -(24+Math.random()*80),
+        giro: (Math.random()-0.5)*2.4
+      });
+    }
+    return lista.length > 24 ? {lista, passoPx} : null;
+  }
+  function animarParticulas(modo, aoFim){
+    /* modo: "reconstruir" (partícula -> peça) ou "desintegrar" */
+    if (falhou || REDUZIR_MOV || !canvas.isConnected){ if (aoFim) aoFim(); return; }
+    if (!pronto || !dimensionado){
+      /* espera a imagem/layout sem esconder a peça */
+      let tent = 0;
+      const espera = setInterval(()=>{
+        if (falhou || !canvas.isConnected || ++tent > 18){
+          clearInterval(espera); if (aoFim) aoFim(); return;
+        }
+        if (pronto && (dimensionado || dimensionar())){
+          clearInterval(espera); animarParticulas(modo, aoFim);
+        }
+      }, 110);
+      return;
+    }
+    const amostra = amostrarParticulas();
+    if (!amostra){ canvas.style.opacity = ""; if (aoFim) aoFim(); return; }
+    if (animPart) cancelAnimationFrame(animPart);
+    if (camadaPart) camadaPart.remove();
+    const dpr = Math.min(window.devicePixelRatio || 1, APARELHO_FRACO ? 1.25 : 2);
+    camadaPart = document.createElement("canvas");
+    camadaPart.className = "tecido-canvas";
+    camadaPart.setAttribute("aria-hidden", "true");
+    camadaPart.width = Math.round(cssW*dpr); camadaPart.height = Math.round(cssH*dpr);
+    camadaPart.style.width = cssW+"px"; camadaPart.style.height = cssH+"px";
+    camadaPart.style.left = canvas.style.left; camadaPart.style.top = canvas.style.top;
+    camadaPart.style.zIndex = 5;
+    canvas.after(camadaPart);
+    const ctx = camadaPart.getContext("2d");
+    const {lista, passoPx} = amostra;
+    const dur = modo === "reconstruir" ? 820 : 640;
+    const inicio = performance.now();
+    const suave = t => 1-Math.pow(1-t, 3);
+    function quadro(agora){
+      const p = clampF((agora-inicio)/dur, 0, 1);
+      ctx.clearRect(0, 0, camadaPart.width, camadaPart.height);
+      ctx.save(); ctx.scale(dpr, dpr);
+      for (const pt of lista){
+        const t = clampF((p-pt.atraso)/0.52, 0, 1);
+        const e = suave(modo === "reconstruir" ? t : 1-t);
+        const x = pt.x + pt.dx*(1-e) + Math.sin(pt.giro + p*5)*3*(1-e);
+        const y = pt.y + pt.dy*(1-e);
+        ctx.globalAlpha = modo === "reconstruir" ? Math.min(1, t*2.2) : 1-t*0.9;
+        ctx.fillStyle = pt.cor;
+        const tam = passoPx*(0.75+0.45*(1-e));
+        ctx.fillRect(x, y, tam, tam);
+      }
+      ctx.restore(); ctx.globalAlpha = 1;
+      /* a peça materializa conforme o pigmento pousa (e some
+         conforme ele voa, na desintegração) */
+      canvas.style.opacity = modo === "reconstruir"
+        ? String(clampF((p-0.30)/0.62, 0, 1))
+        : String(clampF(1-p/0.45, 0, 1));
+      if (p < 1){ animPart = requestAnimationFrame(quadro); return; }
+      animPart = 0;
+      camadaPart.remove(); camadaPart = null;
+      canvas.style.opacity = modo === "reconstruir" ? "" : "0";
+      if (aoFim) aoFim();
+    }
+    animPart = requestAnimationFrame(quadro);
+    /* trava: se o rAF travar (aba oculta etc.), a peça volta
+       inteira — opacidade nunca fica presa no meio */
+    const camadaDestaVez = camadaPart;
+    setTimeout(()=>{
+      if (camadaPart === camadaDestaVez && animPart){
+        cancelAnimationFrame(animPart); animPart = 0;
+        camadaPart.remove(); camadaPart = null;
+        canvas.style.opacity = modo === "reconstruir" ? "" : "0";
+        if (aoFim) aoFim();
+      }
+    }, dur+900);
+  }
+  const aoRedimensionar = ()=>{ if (!falhou && canvas.isConnected && dimensionar()) desenhar(); };
+  window.addEventListener("resize", aoRedimensionar);
+  return {
+    ativo: ()=>!falhou && pronto && (onda.ativo() || !desenhado),
+    impulso: f=>onda.impulso(f),
+    passo(dt, drive, deformar){
+      if (falhou || !pronto) return;
+      if (dimensionado && fonte.offsetWidth && Math.abs(fonte.offsetWidth-cssW) > 3) dimensionar();
+      if (!dimensionado && !dimensionar()) return; /* ainda sem layout: tenta no próximo frame; vigia garante o original se nunca der */
+      if (deformar === false && !onda.ativo()){ if (!desenhado) desenhar(); return; }
+      onda.passo(dt || 0.016, drive || 0);
+      desenhar();
+    },
+    redesenhar(){ if (dimensionar()) desenhar(); },
+    reconstruir(){ animarParticulas("reconstruir"); },
+    desintegrar(aoFim){ animarParticulas("desintegrar", aoFim); }
+  };
+}
+/* Loop da vista isolada: tecido vivo enquanto aberta (brisa leve),
+   impulso ao virar frente/costas ou trocar de peça. */
+function criarLoopIso(aberto){
+  let tecidos = [], drive = 0, raf = 0, ultimo = 0;
+  function quadro(t){
+    raf = 0;
+    if (!aberto() || !tecidos.length) return;
+    const dt = clampF((t-ultimo)/1000, 0.001, 0.05); ultimo = t;
+    drive *= Math.pow(0.10, dt);
+    const brisa = REDUZIR_MOV ? 0.3 : Math.sin(t/850)*3.2;
+    for (const tecido of tecidos) if (tecido) tecido.passo(dt, drive + brisa);
+    raf = requestAnimationFrame(quadro);
+  }
+  function acordar(){
+    if (!raf && tecidos.length){ ultimo = performance.now(); raf = requestAnimationFrame(quadro); }
+  }
+  return {
+    ligar(t){ tecidos = Array.isArray(t) ? t.filter(Boolean) : (t?[t]:[]); acordar(); },
+    impulso(v){ drive = clampF(drive + v, -84, 84); acordar(); }
+  };
+}
+
+
+function extrairProdutos(texto){
+  const achados = [];
+  const re = /([A-Za-zÀ-ÿ0-9][A-Za-zÀ-ÿ0-9 .\-/]{1,38}?)\s*(?:por|:|-|–)?\s*R\$\s*([\d.]+(?:,\d{2})?)/g;
+  let m;
+  while ((m = re.exec(texto)) !== null){
+    let nome = m[1].replace(/^(e|com|de|tenho|vendo|produtos?)\s+/i,"").trim();
+    nome = nome.replace(/^.*[.;\n]\s*/,"").trim();
+    const preco = parseFloat(m[2].replace(/\./g,"").replace(",","."));
+    if (nome.length >= 3 && preco > 0 && !/^(de|a|até|entre)$/i.test(nome)) achados.push({nome: titulo(nome), preco});
+  }
+  /* faixa de preço sozinha não vira produto */
+  return achados.filter((p,i,a)=>a.findIndex(q=>q.nome===p.nome)===i).slice(0,12);
+}
+function titulo(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+function faixaPreco(texto){
+  const m = texto.match(/R\$\s*([\d.]+(?:,\d{2})?)\s*(?:a|até|-|–)\s*R?\$?\s*([\d.]+(?:,\d{2})?)/i);
+  if (!m) return null;
+  const num = x => parseFloat(x.replace(/\./g,"").replace(",","."));
+  return [num(m[1]), num(m[2])];
+}
+const CATALOGOS = [
+  {chaves:["tênis","tenis","sneaker","streetwear","skate"], itens:["Tênis Runner","Tênis Court","Camiseta Oversized","Moletom Hoodie","Boné 5 Panel","Calça Cargo"]},
+  {chaves:["vestido","feminina","moda feminina","boutique"], itens:["Vestido Midi","Blusa de Linho","Saia Plissada","Sandália de Couro","Bolsa Tote","Colar Dourado"]},
+  {chaves:["camiseta","camisa","roupa","moda"], itens:["Camiseta Essential","Camiseta Gráfica","Moletom Crew","Calça Jeans Reta","Jaqueta Corta-Vento","Boné Trucker"]},
+];
+function produtosExemplo(ideia){
+  const t = ideia.toLowerCase();
+  const cat = CATALOGOS.find(c=>c.chaves.some(k=>t.includes(k))) || CATALOGOS[2];
+  const faixa = faixaPreco(ideia) || [89, 299];
+  const [min,max] = faixa;
+  return cat.itens.map((nome,i)=>({nome, preco: Math.round(min + (max-min)*(i/(cat.itens.length-1)) ), exemplo:true}));
+}
+
+/* ===== CONSTRUTOR UNIVERSAL (Missão Master, Fase 2) =====
+   Descrição em linguagem natural -> segmento + estilo ->
+   loja funcional. Moda usa Try the Look/Arara; os demais
+   segmentos usam catálogo premium com busca, categorias,
+   carrinho persistente, cupom do lojista e pedido WhatsApp.
+   Produtos de exemplo são marcados "exemplo" (editáveis),
+   nunca apresentados como reais. */
+const SEGMENTOS = [
+ {id:"moda", nome:"Moda e vestuário", chaves:["roupa","moda","camiseta","vestido","boutique","streetwear","moletom","calça","jaqueta"],
+  itens:[["Camiseta Essential",119,"Camisetas"],["Moletom Hoodie",189,"Moletons"],["Calça Jeans Reta",215,"Calças"],["Jaqueta Corta-Vento",299,"Jaquetas"],["Boné Trucker",89,"Acessórios"],["Vestido Midi",249,"Vestidos"]]},
+ {id:"calcados", nome:"Calçados", chaves:["tênis","tenis","sapato","sandália","sandalia","calçado","calcado","sneaker","chinelo"],
+  itens:[["Tênis Runner",299,"Tênis"],["Tênis Court",249,"Tênis"],["Sandália de Couro",179,"Sandálias"],["Chinelo Slide",79,"Chinelos"],["Bota Adventure",399,"Botas"],["Meia Esportiva Kit 3",49,"Acessórios"]]},
+ {id:"cosmeticos", nome:"Cosméticos e beleza", chaves:["cosmético","cosmetico","beleza","skincare","perfume","maquiagem","cabelo","unha","sérum","serum"],
+  itens:[["Sérum Vitamina C",129,"Skincare"],["Hidratante Facial",89,"Skincare"],["Kit Skincare Completo",249,"Kits"],["Perfume Floral 100ml",199,"Perfumes"],["Máscara Capilar",69,"Cabelos"],["Batom Matte",45,"Maquiagem"]]},
+ {id:"eletronicos", nome:"Eletrônicos", chaves:["eletrônico","eletronico","celular","fone","smartphone","informática","informatica","gamer","tecnologia","capinha"],
+  itens:[["Fone Bluetooth Pro",249,"Áudio"],["Smartwatch Fit",399,"Wearables"],["Caixa de Som Portátil",299,"Áudio"],["Carregador Turbo 65W",119,"Acessórios"],["Teclado Mecânico RGB",349,"Gamer"],["Mouse Sem Fio",149,"Informática"]]},
+ {id:"moveis", nome:"Móveis e decoração", chaves:["móvel","movel","móveis","sofa","sofá","decoração","decoracao","mesa","cadeira","armário"],
+  itens:[["Sofá 3 Lugares",1899,"Sala"],["Mesa de Jantar 6 Lugares",1299,"Jantar"],["Cadeira Estofada",449,"Cadeiras"],["Estante Modular",799,"Organização"],["Luminária de Piso",349,"Iluminação"],["Quadro Decorativo",199,"Decoração"]]},
+ {id:"mercado", nome:"Mercado e mercearia", chaves:["mercado","mercearia","supermercado","alimento","bebida","hortifruti","açougue","acougue"],
+  itens:[["Cesta Básica Completa",189,"Cestas"],["Café Gourmet 500g",42,"Mercearia"],["Azeite Extra Virgem",39,"Mercearia"],["Kit Churrasco",159,"Açougue"],["Frutas da Estação Kg",18,"Hortifruti"],["Refrigerante 2L",9,"Bebidas"]]},
+ {id:"restaurante", nome:"Restaurante e delivery", chaves:["restaurante","delivery","pizza","hambúrguer","hamburguer","lanche","marmita","açaí","acai","sushi","comida"],
+  itens:[["Pizza Margherita",59,"Pizzas"],["Burger Artesanal",38,"Burgers"],["Combo Família",119,"Combos"],["Açaí 500ml",28,"Sobremesas"],["Sushi Combo 20 Peças",89,"Japonês"],["Suco Natural 500ml",14,"Bebidas"]]},
+ {id:"joalheria", nome:"Joalheria e acessórios", chaves:["joia","jóia","joalheria","colar","anel","brinco","relógio","relogio","semijoia","prata","ouro"],
+  itens:[["Colar Ponto de Luz",349,"Colares"],["Anel Solitário",599,"Anéis"],["Brinco Argola Ouro",289,"Brincos"],["Relógio Minimalista",499,"Relógios"],["Pulseira Riviera",429,"Pulseiras"],["Tornozeleira Delicada",179,"Tornozeleiras"]]},
+ {id:"artesanal", nome:"Artesanal e feito à mão", chaves:["artesanal","artesanato","feito à mão","feito a mao","crochê","croche","vela","cerâmica","ceramica"],
+  itens:[["Vela Aromática Artesanal",59,"Velas"],["Bolsa de Crochê",149,"Bolsas"],["Vaso de Cerâmica",89,"Cerâmica"],["Quadro Bordado",129,"Decoração"],["Sabonete Natural Kit",49,"Banho"],["Tapete de Tear",219,"Casa"]]},
+ {id:"autopecas", nome:"Autopeças", chaves:["autopeça","autopeca","carro","moto","oficina","pneu","bateria","peça automotiva"],
+  itens:[["Bateria 60Ah",449,"Elétrica"],["Kit Pastilha de Freio",189,"Freios"],["Óleo Sintético 5W30",59,"Lubrificantes"],["Amortecedor Dianteiro",329,"Suspensão"],["Lâmpada LED Farol",129,"Iluminação"],["Filtro de Ar",49,"Filtros"]]},
+ {id:"construcao", nome:"Construção e reforma", chaves:["construção","construcao","reforma","tinta","ferramenta","material de construção","elétrica","hidráulica"],
+  itens:[["Tinta Acrílica 18L",389,"Tintas"],["Furadeira de Impacto",349,"Ferramentas"],["Kit Chaves 32 Peças",149,"Ferramentas"],["Piso Cerâmico m²",59,"Pisos"],["Torneira Gourmet",279,"Hidráulica"],["Luminária LED Painel",89,"Elétrica"]]},
+ {id:"pet", nome:"Pet shop", chaves:["pet","cachorro","gato","ração","racao","veterinário","veterinario","aquário"],
+  itens:[["Ração Premium Cães 15kg",289,"Rações"],["Ração Gatos Castrados 10kg",239,"Rações"],["Brinquedo Interativo",49,"Brinquedos"],["Cama Pet Conforto",159,"Conforto"],["Shampoo Pet Neutro",39,"Higiene"],["Arranhador Torre",199,"Gatos"]]},
+ {id:"papelaria", nome:"Papelaria e escritório", chaves:["papelaria","escritório","escritorio","caderno","caneta","escolar","planner"],
+  itens:[["Planner Anual",79,"Planners"],["Kit Canetas Gel 12 Cores",59,"Escrita"],["Caderno Capa Dura",45,"Cadernos"],["Mochila Escolar",189,"Mochilas"],["Organizador de Mesa",69,"Organização"],["Estojo Completo",39,"Escolar"]]},
+ {id:"salao", nome:"Salão e reservas", chaves:["salão","salao","barbearia","cabeleireiro","manicure","estética","estetica","reserva","agendamento","horário","horario","clínica","clinica","consultório"],
+  itens:[["Corte de Cabelo",45,"Serviços"],["Barba Completa",35,"Serviços"],["Manicure",40,"Serviços"],["Pedicure",45,"Serviços"],["Coloração",150,"Serviços"],["Hidratação Capilar",80,"Serviços"]]},
+ {id:"digital", nome:"Produtos digitais", chaves:["digital","curso","ebook","e-book","mentoria","template","planilha","assinatura","infoproduto"],
+  itens:[["Curso Completo Online",297,"Cursos"],["E-book Prático",47,"E-books"],["Mentoria Individual",497,"Mentorias"],["Pack de Templates",97,"Templates"],["Planilha de Gestão",67,"Planilhas"],["Comunidade VIP Mensal",49,"Assinaturas"]]},
+];
+const ESTILOS = {
+ minimalista:{nome:"Minimalista", vars:{"--cat-bg":"#faf9f7","--cat-ink":"#141414","--cat-accent":"#141414","--cat-card":"#ffffff","--cat-line":"#e4e0da","--cat-muted":"#8a857e","--cat-raio":"18px"}},
+ luxuoso:{nome:"Luxuoso", vars:{"--cat-bg":"#0e0d0b","--cat-ink":"#f3ead8","--cat-accent":"#c9a227","--cat-card":"#1a1813","--cat-line":"#3a3427","--cat-muted":"#b8ab8d","--cat-raio":"10px"}},
+ editorial:{nome:"Editorial", vars:{"--cat-bg":"#f4f1ea","--cat-ink":"#1c1a17","--cat-accent":"#8a2f2f","--cat-card":"#fffdf8","--cat-line":"#ddd3c2","--cat-muted":"#7d7466","--cat-raio":"4px"}},
+ futurista:{nome:"Futurista", vars:{"--cat-bg":"#070b16","--cat-ink":"#e6f2ff","--cat-accent":"#00c2ff","--cat-card":"#101a2e","--cat-line":"#22365c","--cat-muted":"#8fb4d9","--cat-raio":"22px"}},
+ tecnologico:{nome:"Tecnológico", vars:{"--cat-bg":"#0b1220","--cat-ink":"#e8eef7","--cat-accent":"#2563eb","--cat-card":"#131e33","--cat-line":"#263650","--cat-muted":"#93a5bf","--cat-raio":"14px"}},
+ industrial:{nome:"Industrial", vars:{"--cat-bg":"#e8e6e1","--cat-ink":"#23211e","--cat-accent":"#b45309","--cat-card":"#f5f3ee","--cat-line":"#c9c4b8","--cat-muted":"#6f6a5e","--cat-raio":"6px"}},
+ organico:{nome:"Orgânico", vars:{"--cat-bg":"#f3f5ec","--cat-ink":"#26331f","--cat-accent":"#4a6741","--cat-card":"#fbfdf6","--cat-line":"#d5dec6","--cat-muted":"#71806a","--cat-raio":"24px"}},
+ moderno:{nome:"Moderno", vars:{"--cat-bg":"#ffffff","--cat-ink":"#111827","--cat-accent":"#6d28d9","--cat-card":"#f8fafc","--cat-line":"#e2e8f0","--cat-muted":"#64748b","--cat-raio":"20px"}},
+ premium:{nome:"Premium", vars:{"--cat-bg":"#121212","--cat-ink":"#f5f0e8","--cat-accent":"#d4af37","--cat-card":"#1e1e1e","--cat-line":"#38332a","--cat-muted":"#a89f8d","--cat-raio":"16px"}},
+ comercial:{nome:"Comercial", vars:{"--cat-bg":"#fff7ed","--cat-ink":"#1f2937","--cat-accent":"#ea580c","--cat-card":"#ffffff","--cat-line":"#fed7aa","--cat-muted":"#78716c","--cat-raio":"16px"}},
+};
+function detectarSegmento(ideia){
+  const t = (ideia||"").toLowerCase();
+  let melhor = SEGMENTOS[0], pontos = 0;
+  for (const seg of SEGMENTOS){
+    const p = seg.chaves.reduce((s,k)=>s+(t.includes(k)?k.length:0),0);
+    if (p > pontos){ pontos = p; melhor = seg; }
+  }
+  return melhor;
+}
+function detectarEstilo(ideia, segmento){
+  const t = (ideia||"").toLowerCase();
+  for (const id of Object.keys(ESTILOS))
+    if (t.includes(id) || t.includes(ESTILOS[id].nome.toLowerCase())) return id;
+  const padrao = {joalheria:"luxuoso",cosmeticos:"premium",eletronicos:"tecnologico",
+    digital:"futurista",artesanal:"organico",construcao:"industrial",autopecas:"industrial",
+    mercado:"comercial",restaurante:"comercial",pet:"moderno",papelaria:"editorial",
+    moveis:"editorial",calcados:"moderno",moda:"minimalista"};
+  return padrao[segmento.id] || "minimalista";
+}
+
+/* ===== MOTOR UNIVERSAL DE CONSTRUÇÃO =====
+   Pedido em linguagem natural -> plano estruturado (tipo de
+   aplicação + módulos + identidade) -> aplicação montada a
+   partir do plano. IA do Worker planeja quando responde;
+   sem IA, regras locais — e a tela declara qual caminho foi. */
+function interpretarPedido(ideia){
+  const t=(ideia||"").toLowerCase();
+  const segmento=detectarSegmento(ideia);
+  const quer=(...ks)=>ks.some(k=>t.includes(k));
+  let tipo="loja";
+  if(quer("reserva","agendamento","horário","horario","salão","salao","barbearia","clínica","clinica","consultório")) tipo="reservas";
+  else if(quer("supermercado","mercado","mercearia","departamento")) tipo="supermercado";
+  else if(quer("marketplace","vários vendedores","varios vendedores")) tipo="marketplace";
+  else if(quer("restaurante","delivery","cardápio","cardapio")) tipo="restaurante";
+  else if(quer("catálogo","catalogo","vitrine")) tipo="catalogo";
+  const modulos=["catalogo"];
+  if(tipo==="reservas") modulos.push("reservas","calendario","clientes","painel");
+  else{
+    modulos.push("carrinho","checkout","pedidos","painel");
+    if(tipo==="supermercado"||quer("departamento")) modulos.push("departamentos");
+    if(quer("estoque")||tipo==="supermercado") modulos.push("estoque");
+    if(quer("entrega","delivery")||tipo==="supermercado"||tipo==="restaurante") modulos.push("entrega");
+    if(quer("tamanho","cor","variaç")) modulos.push("variacoes");
+    if(quer("provador","3d","360")) modulos.push("provador-360");
+    if(quer("cupom","promoção","promocao")) modulos.push("cupons");
+  }
+  return {tipo, segmento:segmento.id, modulos:[...new Set(modulos)],
+    resumo:{reservas:"Aplicação de reservas com serviços, calendário, horários, clientes e painel",
+      supermercado:"Supermercado virtual com departamentos, estoque, carrinho, checkout e entrega",
+      marketplace:"Marketplace com catálogo, carrinho e pedidos",
+      restaurante:"Restaurante com cardápio, carrinho, pedidos e entrega",
+      catalogo:"Catálogo/vitrine com pedidos pelo WhatsApp",
+      loja:"Loja virtual com catálogo, carrinho, checkout e pedidos"}[tipo],
+    fonte:"regras locais"};
+}
+async function planejarComIA(ideia, planoLocal){
+  try{
+    const ctrl=new AbortController(); const timer=setTimeout(()=>ctrl.abort(),12000);
+    const r=await fetch("https://exemplo.seu-subdominio.workers.dev/planejar",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({pedido:ideia}),signal:ctrl.signal});
+    clearTimeout(timer);
+    if(!r.ok) return planoLocal;
+    const j=await r.json();
+    if(j&&j.ok&&j.plano&&j.plano.tipo)
+      return {...planoLocal,...j.plano,fonte:"IA (Workers AI)"};
+  }catch(e){}
+  return planoLocal;
+}
+let moduloManual = false;
+/* Escopo por ordem do você (31/12): SÓ roupas e calçados.
+   O motor universal/catálogo/reservas ficou estacionado no
+   código, desligado da experiência — não reativar sem ele pedir. */
+function ehCalcado(p){
+  return /tênis|tenis|sneaker|sapato|sandália|sandalia|chinelo|bota|calçado|calcado/i
+    .test((p.nome||"")+" "+(p.categoria||""));
+}
+function montarLoja(){
+  const ideia = $("#ideia").value.trim();
+  const segCalcados = SEGMENTOS.find(x=>x.id==="calcados");
+  const segModa = SEGMENTOS.find(x=>x.id==="moda");
+  const soCalcados = /tênis|tenis|sneaker|sapato|sandália|sandalia|chinelo|bota|calçado|calcado/i.test(ideia)
+    && !/roupa|camiseta|moletom|vestido|calça|jaqueta|moda|boutique/i.test(ideia);
+  const segmento = soCalcados ? segCalcados : segModa;
+  const estilo = "minimalista";
+  const extraidos = extrairProdutos(ideia);
+  /* padrão: roupas + tênis na mesma loja (roda do Try the Look) */
+  const base = extraidos.length >= 2 ? extraidos
+    : (soCalcados ? segCalcados.itens
+       : [...segModa.itens.slice(0,4), ...segCalcados.itens.slice(0,2)])
+      .map(([nome,preco,categoria])=>({nome,preco,categoria,exemplo:true}));
+  const produtos = base.map((p,i)=>({...p,
+    categoria: p.categoria || segmento.nome, cor: CORES[i % CORES.length]}));
+  const plano = {tipo:"loja", segmento:segmento.id,
+    modulos:["catalogo","variacoes","provador-360","pedidos","painel"],
+    resumo:"Loja de roupas e calçados", fonte:"lookbook"};
+  const modulo = (moduloSel === "arara") ? "arara" : "look";
+  produtos.forEach(p=>{
+    if(!p.tamanhos) p.tamanhos = ehCalcado(p)
+      ? ["34","35","36","37","38","39","40","41","42","43","44"]
+      : ["P","M","G","GG"];
+  });
+  const nova = {
+    nome: $("#nome").value.trim() || "Minha Loja",
+    ideia, modulo, segmento: segmento.id, estilo, plano,
+    whats: $("#whats").value.replace(/\D/g,""),
+    produtos
+  };
+  fotosPendentes.forEach((f,i)=>{ if (nova.produtos[i]) aplicarFoto(nova.produtos[i], f); });
+  return nova;
+}
+
+/* ---------- link compartilhável (hash) ---------- */
+function codificar(loja){
+  const limpa = {...loja, produtos: loja.produtos.map(({foto, fotoCostas, ...resto}) => resto)};
+  const json = JSON.stringify(limpa);
+  const b64 = btoa(String.fromCharCode(...new TextEncoder().encode(json)));
+  return b64.replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function decodificar(s){
+  const b64 = s.replace(/-/g,"+").replace(/_/g,"/");
+  const bin = atob(b64 + "=".repeat((4 - b64.length % 4) % 4));
+  return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c=>c.charCodeAt(0))));
+}
+function linkDaLoja(loja){ return location.origin + location.pathname + "#loja=" + codificar(loja); }
+function atualizarHash(){ history.replaceState(null,"","#loja=" + codificar(loja)); }
+
+/* ---------- figuras desenhadas (marcam a foto real) ---------- */
+function figuraSVG(cor, cor2){
+  return `<svg viewBox="0 0 200 460" role="img" aria-label="Modelo com o look">
+    <circle cx="100" cy="42" r="26" fill="#d9b48f"/>
+    <path d="M74 30 Q100 2 126 30 L122 58 Q100 44 78 58 Z" fill="#2b2118"/>
+    <path d="M62 92 Q100 74 138 92 L148 210 L52 210 Z" fill="${cor}"/>
+    <path d="M62 96 L34 210 L52 218 L66 150 Z" fill="${cor}"/>
+    <path d="M138 96 L166 210 L148 218 L134 150 Z" fill="${cor}"/>
+    <circle cx="44" cy="226" r="10" fill="#d9b48f"/><circle cx="156" cy="226" r="10" fill="#d9b48f"/>
+    <path d="M56 210 L144 210 L150 400 L112 400 L100 268 L88 400 L50 400 Z" fill="${cor2}"/>
+    <path d="M44 400 L92 400 L92 420 L38 420 Q36 404 44 400Z" fill="#f4f1ea" stroke="#ccc"/>
+    <path d="M108 400 L156 400 Q164 404 162 420 L108 420Z" fill="#f4f1ea" stroke="#ccc"/>
+  </svg>`;
+}
+function pecaSVG(cor, costas){
+  const texto = costas ? "" : `<text x="100" y="150" text-anchor="middle" font-family="Arial" font-size="13" letter-spacing="3" fill="rgba(255,255,255,.85)">SUA MARCA</text>`;
+  return `<svg viewBox="0 0 200 240" role="img" aria-label="Peça no cabide">
+    <path d="M100 8 a10 10 0 1 1 10 10" fill="none" stroke="#6b7683" stroke-width="4"/>
+    <path d="M100 26 L34 62 M100 26 L166 62" stroke="#6b7683" stroke-width="4" stroke-linecap="round"/>
+    <path d="M64 52 L28 84 L52 116 L64 104 L64 226 Q100 236 136 226 L136 104 L148 116 L172 84 L136 52 Q100 70 64 52Z" fill="${cor}"/>
+    ${texto}
+  </svg>`;
+}
+/* cabide pra foto do cliente ler como peça pendurada na arara
+   (recorte de fundo de verdade não é confiável no aparelho;
+   gancho + sombra + tecido dobrando fazem a leitura) */
+function tenisSVG(cor){
+  return `<svg viewBox="0 0 320 170" role="img" aria-label="Tênis">
+    <path d="M18 128 Q14 104 44 96 L104 78 Q138 44 168 40 Q196 38 214 58 L252 84 Q296 96 304 116 Q308 128 296 130 L34 136 Q20 136 18 128Z" fill="${cor}"/>
+    <path d="M104 78 Q138 44 168 40 Q196 38 214 58 L226 70 Q186 62 150 74 Q122 84 104 78Z" fill="rgba(255,255,255,.28)"/>
+    <path d="M128 66 L158 82 M142 56 L172 72 M158 48 L188 64" stroke="rgba(255,255,255,.9)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M14 132 L306 124 L306 142 Q306 152 294 152 L28 154 Q14 154 14 142Z" fill="#f4f1ea"/>
+    <path d="M14 144 L306 136" stroke="rgba(0,0,0,.18)" stroke-width="3"/>
+  </svg>`;
+}
+function ganchoSVG(){
+  return `<svg class="gancho" viewBox="0 0 200 72" aria-hidden="true">
+    <path d="M100 6 a10 10 0 1 1 10 10" fill="none" stroke="#6b7683" stroke-width="5"/>
+    <path d="M100 24 L30 64 M100 24 L170 64" stroke="#6b7683" stroke-width="5" stroke-linecap="round"/>
+  </svg>`;
+}
+function zapLink(loja, msg){
+  if (!loja.whats) return null;
+  const num = loja.whats.length <= 11 ? "55" + loja.whats : loja.whats;
+  return "https://wa.me/" + num + "?text=" + encodeURIComponent(msg);
+}
+
+/* ---------- foto do produto: câmera -> tratamento no aparelho ---------- */
+let fotosPendentes = [], filaFotos = [], fotoAtual = null, fotoAlvo = null;
+const NOMES_COR = [[0,0,0,"preto"],[255,255,255,"branco"],[200,30,30,"vermelho"],[230,120,30,"laranja"],[230,200,40,"amarelo"],[60,140,70,"verde"],[50,90,180,"azul"],[120,70,160,"roxo"],[220,120,160,"rosa"],[130,85,50,"marrom"],[128,128,128,"cinza"],[220,200,170,"bege"]];
+function nomeDaCor([r,g,b]){
+  let melhor="colorido", dist=1e9;
+  for (const [R,G,B,nome] of NOMES_COR){ const d=(r-R)**2+(g-G)**2+(b-B)**2; if(d<dist){dist=d;melhor=nome;} }
+  return melhor;
+}
+function corDominante(dados){
+  const baldes = new Map();
+  for (let i=0;i<dados.length;i+=16){
+    const r=dados[i], g=dados[i+1], b=dados[i+2];
+    const max=Math.max(r,g,b), min=Math.min(r,g,b);
+    if (max>242 && max-min<14) continue; /* fundo branco fora */
+    const chave=[r>>5,g>>5,b>>5].join(",");
+    const atual=baldes.get(chave)||{n:0,r:0,g:0,b:0};
+    atual.n++; atual.r+=r; atual.g+=g; atual.b+=b; baldes.set(chave,atual);
+  }
+  let melhor=null;
+  for (const v of baldes.values()){
+    const r=v.r/v.n, g=v.g/v.n, b=v.b/v.n;
+    const sat=(Math.max(r,g,b)-Math.min(r,g,b))/255;
+    const peso=v.n*(0.12+sat*1.8);
+    if(!melhor||peso>melhor.peso) melhor={peso,r,g,b};
+  }
+  if(!melhor) return [34,37,43];
+  return [Math.round(melhor.r),Math.round(melhor.g),Math.round(melhor.b)];
+}
+function nitidez(dados,w,h){
+  let soma=0,n=0;
+  const cinza=i=>0.299*dados[i]+0.587*dados[i+1]+0.114*dados[i+2];
+  for(let y=1;y<h-1;y+=2)for(let x=1;x<w-1;x+=2){
+    const i=(y*w+x)*4;
+    const lap=4*cinza(i)-cinza(i-4)-cinza(i+4)-cinza(i-w*4)-cinza(i+w*4);
+    soma+=lap*lap; n++;
+  }
+  return n?Math.sqrt(soma/n):0;
+}
+function realcar(ctx,w,h){
+  /* nitidez/textura da malha sem halo: só onde a peça é opaca
+     e os vizinhos também (borda do recorte fica limpa) */
+  const img=ctx.getImageData(0,0,w,h), d=img.data, copia=new Uint8ClampedArray(d);
+  const k=[0,-0.55,0,-0.55,3.2,-0.55,0,-0.55,0];
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+    const i=(y*w+x)*4;
+    if(copia[i+3]<200) continue;
+    let vizOk=true;
+    for(let dy=-1;dy<=1&&vizOk;dy++)for(let dx=-1;dx<=1;dx++)
+      if(copia[((y+dy)*w+(x+dx))*4+3]<160){ vizOk=false; break; }
+    if(!vizOk) continue;
+    for(let c=0;c<3;c++){
+      let v=0,ki=0;
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++) v+=copia[((y+dy)*w+(x+dx))*4+c]*k[ki++];
+      d[i+c]=v;
+    }
+  }
+  ctx.putImageData(img,0,0);
+}
+function categoriaSugerida(){
+  const texto=((loja&&loja.ideia)||$("#ideia").value||"").toLowerCase();
+  if(/tênis|tenis|sneaker/.test(texto)) return "Tênis";
+  if(/vestido/.test(texto)) return "Vestido";
+  if(/bolsa/.test(texto)) return "Bolsa";
+  if(/boné|bone/.test(texto)) return "Boné";
+  return "Peça";
+}
+/* ===== RECORTE SÓ DA PEÇA (sem fundo, sem pessoa) =====
+   Rota principal: segmentação de roupas no aparelho
+   (SegFormer clothes quantizado, ~4,4 MB + biblioteca/WASM da
+   CDN, tudo em cache depois da 1ª foto). Ele separa peça de
+   pessoa/fundo por classe: entra só Upper-clothes/Pants/Skirt/
+   Dress/Belt/Scarf/Hat/Bag/Shoes. Reserva: flood fill do fundo
+   uniforme (peça sobre parede/lençol). Se tudo falhar, entra a
+   foto original pendurada — peça NUNCA some. */
+const ROTULOS_PECA = new Set(["Upper-clothes","Pants","Skirt","Dress","Belt","Scarf","Hat","Bag","Left-shoe","Right-shoe"]);
+let segPromise = null;
+function carregarSegmentador(aoProgresso){
+  if (!segPromise){
+    segPromise = (async()=>{
+      const { pipeline, env } = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.2/dist/transformers.min.js");
+      env.allowLocalModels = false;
+      /* celular fraco: 1 thread, sem proxy — menos memória e
+         sem depender de SharedArrayBuffer/COOP-COEP */
+      try{
+        env.backends.onnx.wasm.numThreads = 1;
+        env.backends.onnx.wasm.proxy = false;
+      }catch(_){}
+      return pipeline("image-segmentation", "Xenova/segformer_b0_clothes", {
+        dtype: "q8",
+        progress_callback: aoProgresso ? (e)=>{
+          if (e && e.status === "progress" && e.total)
+            aoProgresso(Math.round(100*e.loaded/e.total));
+        } : undefined
+      });
+    })();
+    segPromise.catch(()=>{ segPromise = null; }); /* falhou: tenta de novo na próxima foto */
+  }
+  return segPromise;
+}
+function limparMascara(masc, w, h){
+  /* mantém só componentes com tamanho de verdade (tira farelo
+     de chapéu/cabelo solto); devolve cobertura e caixa */
+  const visto = new Uint8Array(w*h), pilha = new Int32Array(w*h);
+  const comps = [];
+  for (let i=0;i<w*h;i++){
+    if (!masc[i] || visto[i]) continue;
+    let sp=0, n=0, x0=w, x1=0, y0=h, y1=0;
+    pilha[sp++]=i; visto[i]=1;
+    const membros=[];
+    while(sp>0){
+      const j=pilha[--sp]; membros.push(j); n++;
+      const x=j%w, y=(j/w)|0;
+      if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y;
+      if(x>0   && masc[j-1] && !visto[j-1]){ visto[j-1]=1; pilha[sp++]=j-1; }
+      if(x<w-1 && masc[j+1] && !visto[j+1]){ visto[j+1]=1; pilha[sp++]=j+1; }
+      if(y>0   && masc[j-w] && !visto[j-w]){ visto[j-w]=1; pilha[sp++]=j-w; }
+      if(y<h-1 && masc[j+w] && !visto[j+w]){ visto[j+w]=1; pilha[sp++]=j+w; }
+    }
+    comps.push({n, membros, x0, x1, y0, y1});
+  }
+  if (!comps.length) return null;
+  comps.sort((a,b)=>b.n-a.n);
+  const maior = comps[0].n;
+  const limpa = new Uint8Array(w*h);
+  let total=0, x0=w, x1=0, y0=h, y1=0;
+  for (const c of comps){
+    if (c.n < Math.max(w*h*0.004, maior*0.03)) continue;
+    total += c.n;
+    x0=Math.min(x0,c.x0); x1=Math.max(x1,c.x1); y0=Math.min(y0,c.y0); y1=Math.max(y1,c.y1);
+    for (const j of c.membros) limpa[j]=255;
+  }
+  if (!total) return null;
+  return { mascara: limpa, cobertura: total/(w*h), caixa:{x0,y0,x1,y1} };
+}
+let recortePronto = false, recortePreparando = false;
+function prepararRecorte(){
+  /* pré-carrega biblioteca+modelo em segundo plano ao abrir o
+     agente/editor: quando a foto chega, o recorte já está pronto
+     (a 1ª foto não paga o download de ~26 MB sozinha) */
+  if (recortePronto || recortePreparando) return;
+  recortePreparando = true;
+  const chip = t => document.querySelectorAll(".recorte-status").forEach(e=>{ e.textContent = t; });
+  chip("✂️ Preparando o recorte só da peça…");
+  carregarSegmentador(pct=>chip(`✂️ Preparando o recorte só da peça… ${pct}%`))
+    .then(()=>{ recortePronto = true; chip("✂️ Recorte só da peça pronto."); })
+    .catch(()=>{ chip("✂️ Recorte avançado indisponível agora — uso a reserva que tira fundo e pessoa."); })
+    .finally(()=>{ recortePreparando = false; });
+}
+async function recortarComModelo(canvasEntrada, aoProgresso){
+  const seg = await Promise.race([
+    carregarSegmentador(aoProgresso),
+    new Promise((_,rej)=>setTimeout(()=>rej(new Error("modelo de recorte demorou demais pra baixar")), 150000))
+  ]);
+  const entrada = canvasEntrada.toDataURL("image/jpeg", 0.92);
+  const saida = await Promise.race([
+    seg(entrada),
+    new Promise((_,rej)=>setTimeout(()=>rej(new Error("recorte demorou demais")), 90000))
+  ]);
+  const ref = saida && saida[0] && saida[0].mask;
+  if (!ref) throw new Error("sem máscara");
+  const w = ref.width, h = ref.height;
+  const masc = new Uint8Array(w*h);
+  let temPessoa = false;
+  for (const parte of saida){
+    if (["Face","Hair","Left-arm","Right-arm","Left-leg","Right-leg"].includes(parte.label)) temPessoa = true;
+    if (!ROTULOS_PECA.has(parte.label)) continue;
+    const d = parte.mask.data;
+    for (let i=0;i<w*h;i++) if (d[i]>0) masc[i]=255;
+  }
+  const limpa = limparMascara(masc, w, h);
+  if (!limpa || limpa.cobertura < 0.02 || limpa.cobertura > 0.94)
+    throw new Error("peça não reconhecida na foto");
+  return { ...limpa, w, h, temPessoa, rota: "modelo" };
+}
+function recortarFundoUniforme(canvasEntrada){
+  /* reserva clássica: flood fill a partir das bordas com a cor
+     do fundo; só vale se o fundo for uniforme de verdade */
+  const w = canvasEntrada.width, h = canvasEntrada.height;
+  const ctx = canvasEntrada.getContext("2d", {willReadFrequently:true});
+  const d = ctx.getImageData(0,0,w,h).data;
+  /* cor do fundo = mediana da borda inteira (canto pode ter
+     sombra/peça e derrubava a reserva — foto do você 31/12) */
+  const borda = [];
+  for (let x=0;x<w;x+=3){ borda.push(x); borda.push((h-1)*w+x); }
+  for (let y=0;y<h;y+=3){ borda.push(y*w); borda.push(y*w+w-1); }
+  /* cor mais comum da borda (cluster quantizado): mediana
+     mistura fundo branco com peça preta e não casa com nada */
+  const clusters = new Map();
+  for (const j of borda){
+    const i=j*4, chave = (d[i]>>5)+","+(d[i+1]>>5)+","+(d[i+2]>>5);
+    const c = clusters.get(chave) || {n:0,r:0,g:0,b:0};
+    c.n++; c.r+=d[i]; c.g+=d[i+1]; c.b+=d[i+2]; clusters.set(chave,c);
+  }
+  const maiorCluster = [...clusters.values()].sort((a,b)=>b.n-a.n)[0];
+  const media = [maiorCluster.r/maiorCluster.n, maiorCluster.g/maiorCluster.n, maiorCluster.b/maiorCluster.n];
+  const pertoFundo = j=>{
+    const i=j*4;
+    return Math.hypot(d[i]-media[0],d[i+1]-media[1],d[i+2]-media[2]) <= 52;
+  };
+  const fracaoBordaFundo = borda.filter(pertoFundo).length / borda.length;
+  if (fracaoBordaFundo < 0.22) throw new Error("fundo não uniforme");
+  const fundo = new Uint8Array(w*h), pilha = new Int32Array(w*h);
+  let sp=0;
+  const empurrar = j=>{ if(!fundo[j]){ fundo[j]=1; pilha[sp++]=j; } };
+  for (let x=0;x<w;x++){ if(pertoFundo(x)) empurrar(x); if(pertoFundo((h-1)*w+x)) empurrar((h-1)*w+x); }
+  for (let y=0;y<h;y++){ if(pertoFundo(y*w)) empurrar(y*w); if(pertoFundo(y*w+w-1)) empurrar(y*w+w-1); }
+  const tol = 52;
+  while(sp>0){
+    const j=pilha[--sp], i=j*4;
+    const dist = Math.hypot(d[i]-media[0], d[i+1]-media[1], d[i+2]-media[2]);
+    if (dist > tol){ fundo[j]=2; continue; }
+    const x=j%w, y=(j/w)|0;
+    if(x>0) empurrar(j-1); if(x<w-1) empurrar(j+1);
+    if(y>0) empurrar(j-w); if(y<h-1) empurrar(j+w);
+  }
+  const masc = new Uint8Array(w*h);
+  for (let j=0;j<w*h;j++) masc[j] = fundo[j]===1 ? 0 : 255;
+  /* RESERVA SEM PESSOA: foto de modelo em fundo liso — tirar a
+     pele (rosto/mãos) e cortar acima da linha dos ombros
+     (cabeça/cabelo), ficando SÓ O PANO. Sem isso a reserva
+     entregava a pessoa com o fundo removido (bug 31/12). */
+  const pele = new Uint8Array(w*h);
+  let peleTotal = 0;
+  for (let j=0;j<w*h;j++){
+    if (!masc[j]) continue;
+    const i=j*4, R=d[i], G=d[i+1], B=d[i+2];
+    const Y=0.299*R+0.587*G+0.114*B;
+    const Cb=128-0.168*R-0.331*G+0.5*B, Cr=128+0.5*R-0.418*G-0.081*B;
+    if (Cr>128 && Cr<178 && Cb>72 && Cb<132 && Y>45 && R>G && R>B){ pele[j]=1; peleTotal++; }
+  }
+  const temPessoa = peleTotal > w*h*0.004;
+  if (temPessoa){
+    for (let j=0;j<w*h;j++) if (pele[j]) masc[j]=0;
+    /* linha dos ombros: 1ª faixa sustentada com largura larga;
+       acima dela é cabeça/pescoço — corta com respiro pequeno */
+    const larguraLinha = new Int32Array(h);
+    let largMax = 0;
+    for (let y=0;y<h;y++){ let c=0; for (let x=0;x<w;x++) if (masc[y*w+x]) c++; larguraLinha[y]=c; if(c>largMax) largMax=c; }
+    let ombro = -1;
+    for (let y=0;y<h-24;y++){
+      let ok = true;
+      for (let k=0;k<24;k++) if (larguraLinha[y+k] < largMax*0.60){ ok=false; break; }
+      if (ok){ ombro=y; break; }
+    }
+    if (ombro > h*0.08){
+      const corte = Math.max(0, ombro - Math.round(h*0.015));
+      for (let y=0;y<corte;y++) for (let x=0;x<w;x++) masc[y*w+x]=0;
+    }
+  }
+  const limpa = limparMascara(masc, w, h);
+  if (!limpa || limpa.cobertura < 0.04 || limpa.cobertura > 0.92)
+    throw new Error("fundo não separou");
+  /* conferência final: se ainda sobrou pele de verdade dentro
+     da máscara, NÃO finge recorte — devolve erro e a tela avisa
+     com botão de tentar de novo */
+  let peleDentro = 0;
+  for (let j=0;j<w*h;j++) if (limpa.mascara[j] && pele[j]) peleDentro++;
+  if (peleDentro > w*h*0.006) throw new Error("pessoa ainda na peça");
+  return { ...limpa, w, h, temPessoa, rota: temPessoa ? "fundo-pessoa" : "fundo" };
+}
+function comporRecorte(img, larg0, alt0, rec){
+  /* pixels originais na maior resolução que a foto trouxe
+     (teto honesto por memória: 3200; aparelho fraco 2048),
+     alfa da máscara com borda suave, caixa da peça + respiro */
+  const teto = APARELHO_FRACO ? 2048 : 3200;
+  const escala = Math.min(1, teto/Math.max(larg0,alt0));
+  const W = Math.round(larg0*escala), H = Math.round(alt0*escala);
+  const canvas = document.createElement("canvas"); canvas.width=W; canvas.height=H;
+  const ctx = canvas.getContext("2d");
+  ctx.filter = "contrast(1.05) saturate(1.08) brightness(1.01)";
+  ctx.drawImage(img,0,0,W,H);
+  ctx.filter = "none";
+  const mascCanvas = document.createElement("canvas");
+  mascCanvas.width=rec.w; mascCanvas.height=rec.h;
+  const mctx = mascCanvas.getContext("2d");
+  const md = mctx.createImageData(rec.w, rec.h);
+  for (let i=0;i<rec.w*rec.h;i++) md.data[i*4+3] = rec.mascara[i];
+  mctx.putImageData(md,0,0);
+  const alfaCanvas = document.createElement("canvas");
+  alfaCanvas.width=W; alfaCanvas.height=H;
+  const actx = alfaCanvas.getContext("2d");
+  actx.imageSmoothingEnabled = true; actx.imageSmoothingQuality = "high";
+  actx.drawImage(mascCanvas,0,0,W,H);
+  const px = ctx.getImageData(0,0,W,H), alfa = actx.getImageData(0,0,W,H).data;
+  for (let i=0;i<px.data.length;i+=4){
+    const a = alfa[i+3]/255;
+    px.data[i+3] = Math.round(255*clampF((a-0.32)/0.42, 0, 1)); /* borda limpa, sem halo */
+  }
+  ctx.putImageData(px,0,0);
+  const cx0 = Math.max(0, Math.floor(rec.caixa.x0/rec.w*W - W*0.03));
+  const cy0 = Math.max(0, Math.floor(rec.caixa.y0/rec.h*H - H*0.03));
+  const cx1 = Math.min(W, Math.ceil((rec.caixa.x1+1)/rec.w*W + W*0.03));
+  const cy1 = Math.min(H, Math.ceil((rec.caixa.y1+1)/rec.h*H + H*0.03));
+  const saida = document.createElement("canvas");
+  saida.width = Math.max(2,cx1-cx0); saida.height = Math.max(2,cy1-cy0);
+  const sctx = saida.getContext("2d");
+  sctx.drawImage(canvas, cx0, cy0, saida.width, saida.height, 0, 0, saida.width, saida.height);
+  realcar(sctx, saida.width, saida.height);
+  return saida;
+}
+function fotoInteiraTratada(img, larg0, alt0){
+  /* estado anterior, quando o recorte não é confiável:
+     foto 4:5 pendurada, nunca peça sumindo */
+  const alvo=4/5; let cw=larg0, ch=larg0/alvo;
+  if(ch>alt0){ ch=alt0; cw=alt0*alvo; }
+  const sx=(larg0-cw)/2, sy=(alt0-ch)/2;
+  const teto = APARELHO_FRACO ? 1600 : 2400;
+  const escala=Math.min(1,teto/Math.max(cw,ch));
+  const W=Math.round(cw*escala), H=Math.round(ch*escala);
+  const canvas=document.createElement("canvas"); canvas.width=W; canvas.height=H;
+  const ctx=canvas.getContext("2d");
+  ctx.filter="contrast(1.08) saturate(1.12) brightness(1.02)";
+  ctx.drawImage(img,sx,sy,cw,ch,0,0,W,H);
+  ctx.filter="none";
+  realcar(ctx,W,H);
+  return canvas;
+}
+async function processarFoto(arquivo, aoEtapa, aoTerEntrada){
+  const etapa = aoEtapa || (()=>{});
+  const bitmap = await createImageBitmap(arquivo).catch(()=>null);
+  let img = bitmap;
+  if(!img){ img = await new Promise((ok,erro)=>{ const im=new Image(); im.onload=()=>ok(im); im.onerror=erro; im.src=URL.createObjectURL(arquivo); }); }
+  const larg0=img.width, alt0=img.height;
+  /* entrada do recorte/identificação: cópia leve, em paralelo */
+  const escE = Math.min(1, 1024/Math.max(larg0,alt0));
+  const entrada=document.createElement("canvas");
+  entrada.width=Math.max(2,Math.round(larg0*escE)); entrada.height=Math.max(2,Math.round(alt0*escE));
+  entrada.getContext("2d").drawImage(img,0,0,entrada.width,entrada.height);
+  const iaDataUrl = entrada.toDataURL("image/jpeg",0.88);
+  if (aoTerEntrada) aoTerEntrada(iaDataUrl); /* identificação começa já, em paralelo com o recorte */
+  /* análise local rápida (cor/nitidez) na miniatura */
+  const mini=document.createElement("canvas"); mini.width=90; mini.height=112;
+  const mctx=mini.getContext("2d"); mctx.drawImage(entrada,0,0,90,112);
+  const dados=mctx.getImageData(0,0,90,112).data;
+  const cor=corDominante(dados), nit=nitidez(dados,90,112);
+  const t0 = performance.now();
+  let rec = null, erroRecorte = "";
+  try{
+    etapa("recorte", "rodando");
+    rec = await recortarComModelo(entrada, pct=>etapa("recorte", "rodando", pct));
+  }catch(e1){
+    try{ rec = recortarFundoUniforme(entrada); }
+    catch(e2){ erroRecorte = String(e2 && e2.message || e2) + " (modelo: " + String(e1 && e1.message || e1).slice(0,80) + ")"; }
+  }
+  const tempoRecorte = Math.round(performance.now()-t0);
+  let canvasFinal, recortada = false;
+  if (rec){
+    canvasFinal = comporRecorte(img, larg0, alt0, rec);
+    recortada = true;
+    etapa("recorte", "pronto");
+  } else {
+    canvasFinal = fotoInteiraTratada(img, larg0, alt0);
+    etapa("recorte", "falhou");
+  }
+  const canvasInteira = recortada ? fotoInteiraTratada(img, larg0, alt0) : canvasFinal;
+  const paraUrl = c => {
+    const tipo = c.toDataURL("image/webp",0.92).startsWith("data:image/webp") ? "image/webp" : "image/png";
+    return c.toDataURL(tipo,0.92);
+  };
+  return {
+    dataUrl: paraUrl(canvasFinal),
+    dataUrlInteira: paraUrl(canvasInteira),
+    recortada, rotaRecorte: rec ? rec.rota : "", temPessoa: !!(rec && rec.temPessoa),
+    erroRecorte, tempoRecorte,
+    fotoW: canvasFinal.width, fotoH: canvasFinal.height,
+    iaDataUrl,
+    originalUrl: URL.createObjectURL(arquivo),
+    cor:"#"+cor.map(v=>v.toString(16).padStart(2,"0")).join(""),
+    corNome:nomeDaCor(cor),
+    orientacao: alt0>larg0?"vertical":alt0<larg0?"horizontal":"quadrada",
+    resolucao:`${larg0}×${alt0}`, saida:`${canvasFinal.width}×${canvasFinal.height}`,
+    qualidade: nit>14?"boa, foto nítida":nit>7?"ok, leve tremida":"baixa, foto tremida — vale refazer",
+    nomeSugerido:(()=>{ const cat=categoriaSugerida();
+      const sat=(Math.max(...cor)-Math.min(...cor))/255;
+      return sat>0.16 ? `${cat} ${nomeDaCor(cor)}`
+        : (cat==="Peça" ? "Peça nova" : cat); })()
+  };
+}
+function aplicarFoto(produto,f){
+  /* segunda foto mandada direto pra peça que já tem frente
+     entra como COSTAS (giro 360 usa a foto real) */
+  const comoCostas = !!(produto.foto && !produto.fotoCostas && f.alvoExplicito);
+  f.comoCostas = comoCostas;
+  if (comoCostas){
+    produto.fotoCostas=f.dataUrl; produto.recortadaCostas=!!f.recortada;
+    produto.fotoCostasW=f.fotoW; produto.fotoCostasH=f.fotoH;
+  } else {
+    produto.foto=f.dataUrl; produto.recortada=!!f.recortada;
+    produto.fotoW=f.fotoW; produto.fotoH=f.fotoH;
+  }
+  produto.cor=f.cor;
+  if(f.descricao) produto.descricao=f.descricao;
+  if(f.categoria) produto.categoria=f.categoria;
+  if(f.material) produto.material=f.material;
+  if(!comoCostas && (produto.exemplo || f.iaOk)){ produto.nome=titulo(f.nomeSugerido); produto.exemplo=false; }
+  f.produtoAplicado = produto; f.nomeAplicado = produto.nome;
+}
+/* IA de visão no servidor (Cloudflare Workers AI, provado em 2026-12-26).
+   Sem chave na página; CORS só para o domínio do Web Builder. */
+const IA_URL = "https://exemplo.seu-subdominio.workers.dev/analisar";
+function nomeComercial(ia){
+  /* nome de vitrine = tipo + cor + detalhe; nunca só a marca
+     (a IA já devolveu só "NIKE" — bug 31/12) */
+  let nome = String(ia.nome_sugerido||"").trim();
+  const produto = String(ia.produto||"").trim();
+  const cor = String(ia.cor||"").trim();
+  const palavras = nome.split(/\s+/).filter(Boolean);
+  const soMarca = palavras.length < 2 || /^(nike|adidas|puma|lacoste|reserva|hering)$/i.test(nome);
+  if (soMarca && produto && !/não identificado/i.test(produto))
+    nome = produto + (cor && !produto.toLowerCase().includes(cor.toLowerCase()) ? " " + cor : "");
+  else if (soMarca) nome = "Peça nova";
+  return nome;
+}
+async function analisarComIA(f){
+  const contexto = loja
+    ? `${loja.nome}, módulo ${loja.modulo}. ${loja.ideia||""}`
+    : `${$("#nome").value.trim()||"loja"}, módulo ${moduloSel}. ${$("#ideia").value.trim()}`;
+  const ctrl = new AbortController();
+  const timer = setTimeout(()=>ctrl.abort(), 30000);
+  try{
+    const r = await fetch(IA_URL, {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({imagem_base64: (f.iaDataUrl||f.dataUrl).split(",")[1]||"", contexto_loja: contexto}),
+      signal: ctrl.signal
+    });
+    if(!r.ok) throw new Error("IA respondeu "+r.status);
+    const ia = await r.json();
+    if(!ia || ia.ok===false) throw new Error((ia&&ia.erro)||"IA sem resultado");
+    return ia;
+  } finally { clearTimeout(timer); }
+}
+function tiraFotos(el,lista){
+  el.innerHTML=lista.map(f=>`<figure><img class="${f.recortada?"recortada":""}" src="${f.dataUrl}" alt="Foto tratada de ${esc(f.nomeSugerido)}"><figcaption>${esc(f.nomeSugerido)}<br>${f.saida}</figcaption></figure>`).join("");
+}
+async function receberFotos(arquivos,alvo){
+  filaFotos=[...arquivos].map(a=>({arquivo:a,alvo}));
+  proximaFoto();
+}
+function marcarEtapa(nome, estado, pct){
+  const el = $("#etapa-"+nome);
+  if (!el) return;
+  el.className = estado;
+  const rotulos = { recorte:"✂️ Recortando a peça", ia:"🤖 Identificando", pronta:"✨ Reconstruindo" };
+  el.textContent = rotulos[nome] + (estado==="rodando" && pct!=null && pct<100 ? ` ${pct}%` : estado==="pronto" ? " ✓" : "");
+}
+async function proximaFoto(){
+  const item=filaFotos.shift();
+  if(!item){ $("#antes-depois").classList.remove("on"); return; }
+  fotoAlvo=item.alvo;
+  /* abre já com progresso honesto: recorte e identificação
+     rodam em paralelo, nada travado esperando */
+  $("#antes-depois").classList.add("on");
+  $("#ad-antes").removeAttribute("src");
+  $("#ad-depois").removeAttribute("src");
+  $("#ad-depois-legenda").textContent = "Recortando…";
+  $("#ad-analise").innerHTML = "Tirando fundo e pessoa, deixando só a peça — e identificando o produto ao mesmo tempo.";
+  $("#ad-alternar").style.display = "none";
+  marcarEtapa("recorte","rodando"); marcarEtapa("ia","rodando"); marcarEtapa("pronta","");
+  const fotoDestaVez = { alvoExplicito: fotoAlvo!=null, arquivoOriginal: item.arquivo };
+  fotoAtual = fotoDestaVez;
+  let iaPromise = null;
+  const iniciarIA = iaDataUrl => {
+    iaPromise = analisarComIA({ iaDataUrl }).then(ia=>{
+      marcarEtapa("ia","pronto");
+      fotoDestaVez.iaOk = true;
+      if(ia.nome_sugerido || ia.produto) fotoDestaVez.nomeSugerido = nomeComercial(ia);
+      if(ia.categoria) fotoDestaVez.categoria = ia.categoria;
+      if(ia.cor) fotoDestaVez.corNome = ia.cor;
+      if(ia.material) fotoDestaVez.material = ia.material;
+      if(ia.descricao) fotoDestaVez.descricao = ia.descricao;
+      fotoDestaVez.ia = ia;
+      /* tocou "Usar no site" antes da IA voltar: corrige nome/
+         descrição do produto já aplicado, se não editou na mão */
+      const jaAplicado = fotoDestaVez.produtoAplicado;
+      if(jaAplicado && (ia.nome_sugerido||ia.produto) && jaAplicado.nome === fotoDestaVez.nomeAplicado){
+        jaAplicado.nome = titulo(nomeComercial(ia));
+        if(ia.descricao) jaAplicado.descricao = ia.descricao;
+        if(ia.categoria) jaAplicado.categoria = ia.categoria;
+        if(ia.material) jaAplicado.material = ia.material;
+        if(loja && $("#site").classList.contains("on")){ atualizarHash(); renderSite(); renderEditor(); }
+      }
+      if(fotoAtual === fotoDestaVez && fotoDestaVez.dataUrl) mostrarAnalise(fotoDestaVez);
+      return ia;
+    }).catch(()=>{
+      marcarEtapa("ia","falhou");
+      fotoDestaVez.iaFalhou = true;
+      if(fotoAtual === fotoDestaVez && fotoDestaVez.dataUrl) mostrarAnalise(fotoDestaVez);
+      return null;
+    });
+  };
+  try{
+    const f = await processarFoto(item.arquivo,
+      (nome,estado,pct)=>{ if(fotoAtual===fotoDestaVez) marcarEtapa(nome,estado,pct); },
+      iniciarIA);
+    const iaPronta = fotoDestaVez.ia ? {
+      nomeSugerido: fotoDestaVez.nomeSugerido, categoria: fotoDestaVez.categoria,
+      corNome: fotoDestaVez.corNome, material: fotoDestaVez.material,
+      descricao: fotoDestaVez.descricao, iaOk: true, ia: fotoDestaVez.ia } : null;
+    Object.assign(fotoDestaVez, f);
+    if (iaPronta) Object.assign(fotoDestaVez, iaPronta);
+  }catch(e){
+    alert("Não consegui ler essa foto. Tente outra.");
+    fotoAtual=null; return proximaFoto();
+  }
+  if(fotoAtual !== fotoDestaVez) return;
+  $("#ad-antes").src=fotoDestaVez.originalUrl;
+  $("#ad-depois").src=fotoDestaVez.dataUrl;
+  $("#ad-depois-legenda").textContent = fotoDestaVez.recortada
+    ? `Só a peça · ${fotoDestaVez.saida}` : `Foto inteira · ${fotoDestaVez.saida}`;
+  $("#ad-alternar").style.display = fotoDestaVez.recortada ? "" : "none";
+  $("#ad-alternar").textContent = "usar a foto inteira";
+  $("#ad-recortar-denovo").style.display = fotoDestaVez.recortada ? "none" : "";
+  marcarEtapa("pronta","pronto");
+  mostrarAnalise(fotoDestaVez);
+}
+function mostrarAnalise(f){
+  const recorteTxt = f.recortada
+    ? `Peça recortada${f.temPessoa?" (fundo e pessoa removidos)":" (fundo removido)"} em ${(f.tempoRecorte/1000).toFixed(1).replace(".",",")}s, ${f.saida}px — solta no cabide, balançando.`
+    : `⚠️ Não consegui deixar só a peça desta vez (${esc(f.erroRecorte||"recorte indisponível")}). Entrou a foto inteira pendurada, sem fingir recorte — toca em "Tentar recortar só a peça de novo" ou manda foto com fundo liso.`;
+  if (f.ia){
+    const ia = f.ia;
+    $("#ad-analise").innerHTML =
+      `<b>${esc(titulo(f.nomeSugerido))}</b>`+
+      (ia.categoria?` · ${esc(ia.categoria)}`:"")+
+      (ia.cor?` · cor ${esc(ia.cor)}`:"")+
+      (ia.material?` · ${esc(ia.material)}`:"")+
+      (ia.confianca!=null?` · confiança ${Math.round(ia.confianca*100)}%`:"")+`<br>`+
+      (ia.descricao?esc(ia.descricao)+`<br>`:"")+
+      recorteTxt+` Nome e descrição preenchidos automaticamente, tudo editável.`;
+  } else if (f.iaFalhou){
+    $("#ad-analise").innerHTML =
+      `Cor dominante<span class="cor-dot" style="background:${f.cor}"></span><b>${f.corNome}</b> · `+
+      `foto ${f.orientacao} ${f.resolucao} · qualidade ${f.qualidade}.<br>`+
+      `Nome sugerido: <b>${esc(titulo(f.nomeSugerido))}</b> (você pode editar). `+
+      recorteTxt+`<br>A IA de identificação está indisponível agora, valeu a análise do aparelho.`;
+  } else {
+    $("#ad-analise").innerHTML =
+      `<b>${esc(titulo(f.nomeSugerido))}</b> · identificando com IA…<br>`+recorteTxt+
+      ` Pode usar já: se o nome chegar depois, ele se corrige sozinho.`;
+  }
+}
+$("#ad-alternar").onclick=()=>{
+  if(!fotoAtual || !fotoAtual.dataUrl) return;
+  const usandoRecorte = fotoAtual.recortada && !fotoAtual.usandoInteira;
+  fotoAtual.usandoInteira = usandoRecorte;
+  $("#ad-depois").src = usandoRecorte ? fotoAtual.dataUrlInteira : fotoAtual.dataUrl;
+  $("#ad-depois-legenda").textContent = usandoRecorte ? "Foto inteira" : `Só a peça · ${fotoAtual.saida}`;
+  $("#ad-alternar").textContent = usandoRecorte ? "usar só a peça recortada" : "usar a foto inteira";
+};
+$("#ad-recortar-denovo").onclick=()=>{
+  if(!fotoAtual || !fotoAtual.arquivoOriginal) return;
+  segPromise = null; /* força baixar o modelo de novo */
+  filaFotos.unshift({arquivo: fotoAtual.arquivoOriginal, alvo: fotoAlvo});
+  fotoAtual = null; proximaFoto();
+};
+$("#ad-usar").onclick=()=>{
+  if(!fotoAtual || !fotoAtual.dataUrl) return;
+  if(fotoAtual.usandoInteira){
+    fotoAtual.dataUrl = fotoAtual.dataUrlInteira;
+    fotoAtual.recortada = false;
+  }
+  if(loja && $("#site").classList.contains("on")){
+    const idx = fotoAlvo!=null ? fotoAlvo : loja.produtos.findIndex(p=>!p.foto);
+    const destino = idx>=0 ? idx : 0;
+    aplicarFoto(loja.produtos[destino],fotoAtual);
+    atualizarHash(); renderSite(); renderEditor();
+  } else {
+    fotosPendentes.push(fotoAtual);
+    tiraFotos($("#fotos-agente"),fotosPendentes);
+  }
+  fotoAtual=null; proximaFoto();
+};
+$("#ad-descartar").onclick=()=>{ fotoAtual=null; proximaFoto(); };
+$("#foto-input").addEventListener("change",e=>{ receberFotos(e.target.files,null); e.target.value=""; });
+$("#foto-input-galeria").addEventListener("change",e=>{ receberFotos(e.target.files,null); e.target.value=""; });
+$("#foto-input-ed").addEventListener("change",e=>{ receberFotos(e.target.files,null); e.target.value=""; });
+$("#foto-input-ed-galeria").addEventListener("change",e=>{ receberFotos(e.target.files,null); e.target.value=""; });
+function fotosDaLoja(){ return loja?loja.produtos.filter(p=>p.foto):[]; }
+$("#btn-baixar-fotos").onclick=()=>{
+  fotosDaLoja().forEach((p,i)=>{
+    const a=document.createElement("a");
+    a.href=p.foto; a.download=(p.nome||"produto-"+(i+1)).toLowerCase().replace(/[^a-z0-9]+/g,"-")+".webp";
+    a.click();
+  });
+};
+
+/* ---------- render do site gerado ---------- */
+let loja = null, moduloSel = "look", lookIdx = 0, focoIdx = 0, corSel = {}, costas = false;
+let fisicaAtual = null;
+let tecidosArara = [];
+
+function looksDaLoja(){
+  const p = loja.produtos, looks = [];
+  const nomes = ["Look Essencial","Look da Rua","Look Assinatura","Look Fim de Semana"];
+  for (let i=0;i<Math.min(4, Math.max(2, Math.ceil(p.length/3)));i++){
+    const pecas = [0,1,2].map(j=>p[(i*3+j)%p.length]);
+    looks.push({nome:nomes[i], pecas, cor:pecas[0].cor, cor2:pecas[1].cor});
+  }
+  return looks;
+}
+function renderSite(){
+  if (fisicaAtual){ fisicaAtual.destruir(); fisicaAtual = null; }
+  if (typeof fisicaRoda !== "undefined" && fisicaRoda){ fisicaRoda.destruir(); fisicaRoda = null; }
+  const el = $("#site");
+  const estilo = ESTILOS[loja.estilo] || ESTILOS.minimalista;
+  for (const [k,v] of Object.entries(estilo.vars)) el.style.setProperty(k,v);
+  /* motor universal estacionado (31/12): só Try the Look e Arara */
+  if (loja.modulo !== "look" && loja.modulo !== "arara") loja.modulo = "arara";
+  el.innerHTML = loja.modulo === "look" ? htmlLook() : htmlArara();
+  if (loja.modulo === "look") ligarLook();
+  else ligarArara();
+  el.classList.add("on");
+}
+function painelLookHTML(l){
+  const total = l.pecas.reduce((s,p)=>s+p.preco,0), final = total*0.9;
+  const zap = zapLink(loja, `Olá, ${loja.nome}! Quero o ${l.nome} completo (${BRL(final)} com o kit). Pode me passar os detalhes?`);
+  return `
+      <span class="eyebrow">Neste look · ${l.pecas.length} peças</span>
+      <h3>${esc(l.nome)}</h3>
+      ${l.pecas.map((p,i)=>`
+        <div class="peca" id="peca-${i}">
+          <div class="mini" style="background:${p.cor}">${p.foto?`<img class="${p.recortada?"recortada":""}" src="${p.foto}" alt="${esc(p.nome)}">`:""}</div>
+          <div class="info"><b>${esc(p.nome)}</b><span>${p.exemplo?"produto de exemplo — edite":(p.descricao?esc(p.descricao):"peça do look")}${p.tamanhos?" · Tamanhos: "+esc(p.tamanhos.join(" · ")):""}</span></div>
+          <span class="preco">${BRL(p.preco)}</span>
+        </div>`).join("")}
+      <div class="bundle">
+        <span class="eyebrow">Kit completo · 10% off</span>
+        <div style="margin-top:8px"><span class="risco">${BRL(total)}</span><span class="final">${BRL(final)}</span></div>
+        ${zap ? `<a class="zap" href="${zap}" target="_blank" rel="noopener">Pedir o look no WhatsApp</a>`
+              : `<p class="nota" style="margin-top:12px">Adicione seu WhatsApp na edição para o botão de pedido aparecer aqui.</p>`}
+      </div>`;
+}
+function htmlLook(){
+  const looks = looksDaLoja(), l = looks[lookIdx];
+  return `
+  <div class="topo"><b>${esc(loja.nome)}</b><span>Looks · Sobre · Contato</span></div>
+  <div class="look-wrap">
+    <section class="look-palco">
+      <div class="look-titulo"><span class="eyebrow">Experimente o look</span><h2>Try the Look.</h2></div>
+      <div class="carrossel" id="carrossel">
+        ${looks.map((lk,i)=>{
+          const foto = lk.pecas[0].foto;
+          return `<div class="figura" data-look="${i}" role="button" tabindex="0" aria-label="${esc(lk.nome)}">${foto?imgPecaHTML(lk.pecas[0],false):figuraSVG(lk.cor, lk.cor2)}</div>`;
+        }).join("")}
+      </div>
+      <div class="regua">
+        <button class="seta" id="look-ant" aria-label="Look anterior">←</button>
+        <span class="nome" id="regua-num">0${lookIdx+1} / 0${looks.length}</span>
+        <div class="trilha"><i id="regua-fill"></i></div>
+        <span class="nome" id="regua-nome">${esc(l.nome)}</span>
+        <button class="seta" id="look-prox" aria-label="Próximo look">→</button>
+      </div>
+    </section>
+    <aside class="painel" id="painel-look">${painelLookHTML(l)}</aside>
+  </div>
+  ${htmlRoda()}
+  <div class="rodape">Prévia gerada pelo Agente Lookbook para ${esc(loja.nome)}. As figuras desenhadas marcam o lugar das fotos reais das peças e dos calçados, que entram na versão final da loja.</div>
+  <div class="isolado" id="isolado" aria-hidden="true">
+    <button class="fechar" id="iso-fechar">Fechar ✕</button>
+    <div class="palco" id="iso-palco"></div>
+    <div class="legenda"><b id="iso-nome"></b><span>Toque num ponto para ver a peça</span></div>
+  </div>
+  <div class="iso-arara" id="iso-arara" aria-hidden="true"></div>`;
+}
+let rodaIdx = 0, rodaTamSel = "", fisicaRoda = null;
+function calcadosDaLoja(){ return loja.produtos.filter(ehCalcado); }
+function htmlRoda(){
+  const cs = calcadosDaLoja();
+  if (!cs.length) return "";
+  const atual = cs[Math.min(rodaIdx, cs.length-1)];
+  return `<section class="roda-sec" aria-label="Roda de calçados">
+    <div class="roda-grade">
+      <div class="roda-info">
+        <span class="eyebrow">Calçados</span>
+        <div class="nome" id="roda-nome">${esc(atual.nome)}</div>
+        <div class="preco" id="roda-preco">${BRL(atual.preco)}${atual.exemplo?" · exemplo, edite":""}</div>
+        <div id="roda-zap"></div>
+        <div class="contador" id="roda-contador">0${Math.min(rodaIdx,cs.length-1)+1} / 0${cs.length}</div>
+      </div>
+      <div class="roda-palco" id="roda-palco" aria-label="Roda de tênis arrastável">
+        ${cs.map((pr,i)=>`<div class="roda-item" data-roda="${i}" role="button" tabindex="0" aria-label="${esc(pr.nome)}">${pr.foto?imgPecaHTML(pr,false):tenisSVG(pr.cor)}</div>`).join("")}
+      </div>
+      <div class="roda-tamanhos"><h3>Tamanho</h3><div class="roda-grade-tam" id="roda-tamanhos"></div></div>
+    </div>
+    <div class="roda-arraste">— Arraste a roda —</div>
+  </section>`;
+}
+function ligarRoda(){
+  const palco = $("#roda-palco");
+  if (!palco) return;
+  const cs = calcadosDaLoja();
+  const itens = [...palco.querySelectorAll(".roda-item")];
+  function pintarInfo(i){
+    rodaIdx = i;
+    const pr = cs[i];
+    $("#roda-nome").textContent = pr.nome;
+    $("#roda-preco").textContent = BRL(pr.preco) + (pr.exemplo ? " · exemplo, edite" : "");
+    $("#roda-contador").textContent = `0${i+1} / 0${cs.length}`;
+    const tams = pr.tamanhos && pr.tamanhos.length ? pr.tamanhos
+      : ["34","35","36","37","38","39","40","41","42","43","44"];
+    if (!tams.includes(rodaTamSel)) rodaTamSel = "";
+    $("#roda-tamanhos").innerHTML = tams.map(t=>
+      `<button type="button" data-tam="${esc(t)}" class="${t===rodaTamSel?"sel":""}" aria-pressed="${t===rodaTamSel}">${esc(t)}</button>`).join("");
+    document.querySelectorAll("#roda-tamanhos [data-tam]").forEach(b=>{
+      b.onclick = ()=>{ rodaTamSel = b.dataset.tam; pintarInfo(rodaIdx); };
+    });
+    const zap = zapLink(loja, `Olá, ${loja.nome}! Quero o ${pr.nome} (${BRL(pr.preco)})${rodaTamSel?" tamanho "+rodaTamSel:""}. Está disponível?`);
+    $("#roda-zap").innerHTML = zap
+      ? `<a class="roda-zap" href="${zap}" target="_blank" rel="noopener">Pedir no WhatsApp</a>`
+      : `<p class="nota">Adicione seu WhatsApp na edição para o botão de pedido aparecer aqui.</p>`;
+  }
+  const espacamento = ()=>clampF(palco.clientWidth*0.42, 170, 258);
+  fisicaRoda = criarArrastoFisico({
+    total: ()=>cs.length, inicial: Math.min(rodaIdx, cs.length-1),
+    render(pos){
+      const esp = espacamento();
+      itens.forEach((el,i)=>{
+        const off = i-pos, a = Math.abs(off);
+        el.style.transform =
+          `translate(-50%,-50%) translateX(${off*esp}px) translateY(${(a*a*26).toFixed(1)}px) rotate(${(off*7).toFixed(2)}deg) scale(${clampF(1-a*0.22,0.45,1).toFixed(3)})`;
+        el.style.filter = a<0.03 ? "none" : `blur(${(Math.min(7,a*3)*FATOR_BLUR).toFixed(2)}px)`;
+        el.style.opacity = clampF(1-a*0.34,0.18,1).toFixed(3);
+        el.style.zIndex = 20-Math.round(a*3);
+      });
+      const perto = clampF(Math.round(pos),0,cs.length-1);
+      if (perto !== rodaIdx) pintarInfo(perto);
+    }
+  });
+  fisicaRoda.anexar(palco, espacamento);
+  itens.forEach(el=>{
+    const abrir = ()=>{ const i=+el.dataset.roda;
+      if (i !== rodaIdx) return fisicaRoda.irPara(i);
+      abrirIsoladoPeca(cs[i]); };
+    el.onclick = abrir;
+    el.onkeydown = e=>{ if (e.key==="Enter") abrir(); };
+  });
+  pintarInfo(Math.min(rodaIdx, cs.length-1));
+  fisicaRoda.acordar();
+}
+function abrirIsoladoPeca(pr){
+  const i = loja.produtos.indexOf(pr);
+  if (i >= 0) focoIdx = i;
+  abrirIsoArara();
+}
+function ligarLook(){
+  const looks = looksDaLoja();
+  const carrossel = $("#carrossel");
+  const figuras = [...carrossel.querySelectorAll(".figura")];
+  const tecidosFig = figuras.map((el,i)=>aplicarTecido(el,{
+    sombra:"drop-shadow(0 24px 44px rgba(20,25,35,.22))", impulso:20+i*6}));
+  const espacamento = ()=>clampF(carrossel.clientWidth*0.32, 140, 215);
+  let velAntFig = 0;
+  fisicaAtual = criarArrastoFisico({
+    total: ()=>looks.length, inicial: lookIdx,
+    ativoExtra: ()=>tecidosFig.some(t=>t && t.ativo()),
+    render(pos, vel, dt){
+      const accFig = dt ? ((vel||0)-velAntFig)/dt : 0; velAntFig = vel || 0;
+      const driveFig = driveTecido(vel || 0, accFig)*0.62;
+      const esp = espacamento();
+      figuras.forEach((el,i)=>{
+        const off=i-pos, a=Math.abs(off);
+        el.style.transform=
+          `translateX(calc(-50% + ${off*esp}px)) translateY(${(a*a*7).toFixed(1)}px) scale(${clampF(1-a*0.15,0.55,1).toFixed(3)})`;
+        el.style.filter=a<0.03?"none":`blur(${(Math.min(8,a*3.2)*FATOR_BLUR).toFixed(2)}px)`;
+        el.style.opacity=clampF(1-a*0.32,0.22,1).toFixed(3);
+        el.style.zIndex=20-Math.round(a*3);
+        if (tecidosFig[i]) tecidosFig[i].passo(dt || 0.016,
+          driveFig*clampF(1.1-a*0.3, 0.25, 1.1), a < 2.3);
+      });
+      $("#regua-fill").style.width =
+        (looks.length>1 ? clampF(pos,0,looks.length-1)/(looks.length-1)*100 : 100)+"%";
+      const perto = clampF(Math.round(pos),0,looks.length-1);
+      if(perto!==lookIdx){
+        lookIdx = perto;
+        $("#regua-num").textContent = `0${lookIdx+1} / 0${looks.length}`;
+        $("#regua-nome").textContent = looks[lookIdx].nome;
+        $("#painel-look").innerHTML = painelLookHTML(looks[lookIdx]);
+      }
+    }
+  });
+  fisicaAtual.anexar(carrossel, espacamento);
+  ligarRoda();
+  $("#look-ant").onclick = () => fisicaAtual.irPara(Math.round(fisicaAtual.alvo)-1);
+  $("#look-prox").onclick = () => fisicaAtual.irPara(Math.round(fisicaAtual.alvo)+1);
+  figuras.forEach(f=>{
+    const abrir = () => { const i = +f.dataset.look;
+      if (i !== lookIdx) return fisicaAtual.irPara(i); abrirIsolado(looks[i]); };
+    f.onclick = abrir;
+    f.onkeydown = e => { if (e.key === "Enter") abrir(); };
+  });
+  $("#iso-fechar").onclick = fecharIsolado;
+  /* cursor VIEW com atraso suave, igual ao vídeo */
+  const cursor = $("#cursor-view");
+  let cx=0, cy=0, tx=0, ty=0, ligado=false, raf=0, escala=0.6;
+  const quadro = ()=>{
+    raf=0; cx+=(tx-cx)*0.20; cy+=(ty-cy)*0.20;
+    escala += ((ligado?1:0.6)-escala)*0.22;
+    cursor.style.transform =
+      `translate(${cx}px,${cy}px) translate(-50%,-50%) scale(${escala.toFixed(3)})`;
+    if(Math.abs(tx-cx)>0.4||Math.abs(ty-cy)>0.4) raf=requestAnimationFrame(quadro);
+  };
+  carrossel.addEventListener("pointermove", e=>{
+    tx=e.clientX; ty=e.clientY;
+    if(!ligado){ cx=tx; cy=ty; }
+    ligado = e.pointerType==="mouse" && !!e.target.closest(".figura");
+    cursor.style.opacity = ligado ? "1" : "0";
+    if(!raf) raf=requestAnimationFrame(quadro);
+  });
+  carrossel.addEventListener("pointerleave", ()=>{
+    ligado=false; cursor.style.opacity="0";
+    if(!raf) raf=requestAnimationFrame(quadro);
+  });
+  fisicaAtual.acordar();
+}
+const loopIsoAgente = criarLoopIso(()=>{ const i=$("#isolado"); return i && i.classList.contains("on"); });
+function abrirIsolado(l){
+  const pos = [[50,30],[50,52],[50,88]];
+  $("#iso-palco").innerHTML = (l.pecas[0].foto?imgPecaHTML(l.pecas[0],false):figuraSVG(l.cor, l.cor2)) + l.pecas.map((p,i)=>
+    `<button class="pin" style="left:${pos[i][0]}%;top:${pos[i][1]}%" data-pin="${i}" aria-label="${esc(p.nome)}">${i+1}</button>`).join("");
+  $("#iso-nome").textContent = l.nome;
+  document.querySelectorAll("[data-pin]").forEach(pin=>{
+    pin.onclick = () => {
+      fecharIsolado();
+      const alvo = $("#peca-" + pin.dataset.pin);
+      if (alvo){ alvo.classList.add("destaque"); alvo.scrollIntoView({behavior:"smooth",block:"center"});
+        setTimeout(()=>alvo.classList.remove("destaque"), 1800); }
+    };
+  });
+  const tecidoIsoLook = aplicarTecido($("#iso-palco"),{
+    sombra:"drop-shadow(0 30px 54px rgba(20,25,35,.28))", impulso:26});
+  loopIsoAgente.ligar(tecidoIsoLook);
+  if (tecidoIsoLook) tecidoIsoLook.reconstruir();
+  $("#isolado").classList.add("on"); $("#isolado").setAttribute("aria-hidden","false");
+}
+function fecharIsolado(){ const i=$("#isolado"); if(i){ i.classList.remove("on"); i.setAttribute("aria-hidden","true"); } }
+
+function imgPecaHTML(pr, costas){
+  const foto = costas ? (pr.fotoCostas || pr.foto) : pr.foto;
+  const rec = costas ? (pr.fotoCostas ? pr.recortadaCostas : pr.recortada) : pr.recortada;
+  const w = costas && pr.fotoCostas ? pr.fotoCostasW : pr.fotoW;
+  const h = costas && pr.fotoCostas ? pr.fotoCostasH : pr.fotoH;
+  const asp = rec && w && h ? ` style="aspect-ratio:${w}/${h}"` : "";
+  return `<img class="foto-real${rec?" recortada":""}" src="${foto}" alt="${esc(pr.nome)}"${asp}>`;
+}
+function infoAraraHTML(atual){
+  const zap = zapLink(loja, `Olá, ${loja.nome}! Quero a peça ${atual.nome} (${BRL(atual.preco)}). Está disponível?`);
+  return zap ? `<a class="zap" href="${zap}" target="_blank" rel="noopener">Ver disponibilidade no WhatsApp</a>`
+             : `<span class="pill">Adicione seu WhatsApp na edição para receber pedidos</span>`;
+}
+function htmlArara(){
+  const p = loja.produtos, atual = p[focoIdx];
+  const marquee = (`Novidades · ${loja.nome} · `).repeat(8);
+  return `
+  <div class="arara-fundo">
+    <div class="topo"><span>Sobre</span><b>${esc(loja.nome)}</b><span>Contato</span></div>
+    <div class="arara-palco" id="arara-palco">
+      <div class="barra-metal"></div>
+      ${p.map((pr,i)=>
+        `<div class="cabide" data-peca="${i}" role="button" tabindex="0" aria-label="${esc(pr.nome)}">${pr.foto?ganchoSVG()+imgPecaHTML(pr,false):pecaSVG(corSel[i]||pr.cor,false)}</div>`
+      ).join("")}
+    </div>
+    <div class="arara-info">
+      <div class="nome" id="arara-nome"><b>${esc(atual.nome)}</b> — ${BRL(atual.preco)}${atual.exemplo?" · produto de exemplo, edite":""}</div>
+      <div id="arara-zap">${infoAraraHTML(atual)}</div>
+      <div style="margin-top:14px">
+        <button class="pill" id="arara-ant" aria-label="Peça anterior">←</button>
+        <span class="eyebrow" id="arara-contador" style="margin:0 14px">0${focoIdx+1} / 0${p.length}</span>
+        <button class="pill" id="arara-prox" aria-label="Próxima peça">→</button>
+      </div>
+    </div>
+    <div class="marquee" aria-hidden="true"><div>${esc(marquee)}${esc(marquee)}</div></div>
+  </div>
+  <div class="rodape">Prévia gerada pelo Agente Lookbook para ${esc(loja.nome)}. As peças desenhadas marcam o lugar das fotos reais frente e costas, que entram na versão final da loja.</div>
+  <div class="iso-arara" id="iso-arara" aria-hidden="true"></div>`;
+}
+function ligarArara(){
+  const palco = $("#arara-palco");
+  const cabides = [...palco.querySelectorAll(".cabide")];
+  const pendulos = criarPendulos(cabides.length);
+  tecidosArara = cabides.map((el,i)=>aplicarTecido(el,{
+    fonte: loja.produtos[i].foto ? "img.foto-real" : "svg",
+    sombra:"drop-shadow(18px 26px 18px rgba(30,45,60,.28))", impulso:26+i*7}));
+  const espacamento = ()=>clampF(palco.clientWidth*0.27, 112, 205);
+  let velAntCab = 0;
+  fisicaAtual = criarArrastoFisico({
+    total: ()=>loja.produtos.length, inicial: focoIdx,
+    /* brisa: a peça em foco balança sozinha, sem precisar
+       arrastar ("ela não tá fazendo nada" — você, 31/12) */
+    ativoExtra: ()=>!REDUZIR_MOV && !document.hidden &&
+      !( $("#iso-arara") && $("#iso-arara").classList.contains("on") ) ||
+      pendulos.ativo() || tecidosArara.some(t=>t && t.ativo()),
+    render(pos, vel, dt){
+      pendulos.passo(dt||0.016, vel||0, pos);
+      const accCab = dt ? ((vel||0)-velAntCab)/dt : 0; velAntCab = vel || 0;
+      const driveCab = driveTecido(vel||0, accCab);
+      const esp = espacamento();
+      const agora = performance.now();
+      cabides.forEach((el,i)=>{
+        const off=i-pos, a=Math.abs(off);
+        const brisaAng = REDUZIR_MOV ? 0
+          : Math.sin(agora/1150 + i*1.7) * (APARELHO_FRACO?1.1:1.9) * clampF(1.15-a*0.42,0.18,1.15);
+        el.style.transform =
+          `translateX(calc(-50% + ${off*esp}px)) translateY(${(a*a*7).toFixed(1)}px) rotate(${(pendulos.angulos[i]+brisaAng).toFixed(2)}deg) scale(${clampF(1.16-a*0.26,0.56,1.16).toFixed(3)})`;
+        el.style.filter=a<0.03?"none":
+          `blur(${(Math.min(5,a*2.2)*FATOR_BLUR).toFixed(2)}px) brightness(${(1-Math.min(.09,a*.045)).toFixed(3)})`;
+        el.style.opacity=clampF(1-a*0.27,0.34,1).toFixed(3);
+        el.style.zIndex=30-Math.round(a*3);
+        const brisaTecido = REDUZIR_MOV ? 0
+          : Math.sin(agora/980 + i*1.3) * (APARELHO_FRACO?4.5:8) * clampF(1.1-a*0.4,0.15,1.1);
+        if (tecidosArara[i]) tecidosArara[i].passo(dt||0.016,
+          driveCab*clampF(1.15-a*0.28, 0.3, 1.15) + brisaTecido, a < 2.3);
+      });
+      const perto = clampF(Math.round(pos),0,loja.produtos.length-1);
+      if(perto!==focoIdx){
+        focoIdx = perto;
+        const atual = loja.produtos[focoIdx];
+        $("#arara-nome").innerHTML =
+          `<b>${esc(atual.nome)}</b> — ${BRL(atual.preco)}${atual.exemplo?" · produto de exemplo, edite":""}`;
+        $("#arara-contador").textContent = `0${focoIdx+1} / 0${loja.produtos.length}`;
+        $("#arara-zap").innerHTML = infoAraraHTML(atual);
+        if (fisicaAtual && !fisicaAtual.st.arrastando && tecidosArara[focoIdx])
+          tecidosArara[focoIdx].reconstruir();
+      }
+    }
+  });
+  fisicaAtual.anexar(palco, espacamento);
+  if (tecidosArara[focoIdx]) tecidosArara[focoIdx].reconstruir();
+  $("#arara-ant").onclick = () => fisicaAtual.irPara(Math.round(fisicaAtual.alvo)-1);
+  $("#arara-prox").onclick = () => fisicaAtual.irPara(Math.round(fisicaAtual.alvo)+1);
+  cabides.forEach(c=>{
+    const abrir = () => { const i = +c.dataset.peca;
+      if (i !== focoIdx) return fisicaAtual.irPara(i); abrirIsoArara(); };
+    c.onclick = abrir;
+    c.onkeydown = e => { if (e.key === "Enter") abrir(); };
+  });
+  fisicaAtual.acordar();
+}
+const loopIsoArara = criarLoopIso(()=>{ const i=$("#iso-arara"); return i && i.classList.contains("on"); });
+/* ===== GIRO 360 + ZOOM na vista isolada =====
+   Arrastar gira a peça em 360° contínuo com inércia (frente →
+   lado → costas → lado → frente), pinça/botões dão zoom pra
+   ver a malha, arrastar com zoom move a peça. Foto é 2D: giro
+   simulado de alta qualidade (perspectiva, compressão, luz
+   mudando); costas reais se o cliente mandou a 2ª foto, senão
+   a frente espelhada. Fechar volta pra arara no mesmo ponto. */
+const giroIso = { ang:0, vel:0, zoom:1, panX:0, panY:0, alvoAng:null, raf:0, ultimo:0 };
+function aplicarGiro(){
+  const peca = $("#giro-peca");
+  if (!peca) return;
+  const rad = giroIso.ang*Math.PI/180;
+  const luz = 0.80 + 0.20*Math.abs(Math.cos(rad));
+  peca.style.transform =
+    `translate(${giroIso.panX}px,${giroIso.panY}px) rotateY(${giroIso.ang.toFixed(2)}deg) scale(${giroIso.zoom.toFixed(3)})`;
+  /* luz em cada face: filter no pai achata o preserve-3d e
+     some com a peça no giro */
+  peca.style.filter = "";
+  document.querySelectorAll(".giro-face").forEach(f=>{
+    f.style.filter = `brightness(${luz.toFixed(3)})`;
+  });
+  const costasAgora = Math.cos(rad) < 0;
+  /* canvas do tecido fura o backface-visibility em alguns
+     aparelhos: quem manda é o ângulo, uma face por vez */
+  const ff=$("#face-frente"), fv=$("#face-verso");
+  if (ff) ff.style.visibility = costasAgora ? "hidden" : "visible";
+  if (fv) fv.style.visibility = costasAgora ? "visible" : "hidden";
+  if (costasAgora !== costas){
+    costas = costasAgora;
+    const tf=$("#tg-frente"), tc=$("#tg-costas");
+    if (tf) tf.setAttribute("aria-pressed", String(!costas));
+    if (tc) tc.setAttribute("aria-pressed", String(costas));
+  }
+}
+function loopGiro(t){
+  giroIso.raf = 0;
+  const iso = $("#iso-arara");
+  if (!iso || !iso.classList.contains("on")) return;
+  const dt = clampF((t-giroIso.ultimo)/1000, 0.001, 0.05); giroIso.ultimo = t;
+  if (giroIso.alvoAng !== null){
+    const dif = giroIso.alvoAng - giroIso.ang;
+    giroIso.ang += dif*Math.min(1, dt*7);
+    giroIso.vel = dif*2;
+    if (Math.abs(dif) < 0.4){ giroIso.ang = giroIso.alvoAng; giroIso.alvoAng = null; giroIso.vel = 0; }
+  } else if (Math.abs(giroIso.vel) > 0.5){
+    giroIso.ang += giroIso.vel*dt;
+    giroIso.vel *= Math.pow(REDUZIR_MOV?0.02:0.16, dt); /* inércia com atrito */
+    if (Math.abs(giroIso.vel) <= 0.5) giroIso.vel = 0;
+  }
+  aplicarGiro();
+  giroIso.raf = requestAnimationFrame(loopGiro);
+}
+function acordarGiro(){
+  if (!giroIso.raf){ giroIso.ultimo = performance.now(); giroIso.raf = requestAnimationFrame(loopGiro); }
+}
+function girarPara(base){
+  const volta = Math.round((giroIso.ang-base)/360);
+  giroIso.alvoAng = base + volta*360;
+  giroIso.vel = 0;
+  loopIsoArara.impulso(base===180 ? -46 : 46);
+  acordarGiro();
+}
+function abrirIsoArara(){
+  costas = false;
+  giroIso.ang = 0; giroIso.vel = 0; giroIso.zoom = 1;
+  giroIso.panX = 0; giroIso.panY = 0; giroIso.alvoAng = null;
+  $("#iso-arara").classList.add("on"); $("#iso-arara").setAttribute("aria-hidden","false");
+  renderIsoArara();
+  acordarGiro();
+}
+function renderIsoArara(){
+  const p = loja.produtos[focoIdx], cor = corSel[focoIdx] || p.cor;
+  const zap = zapLink(loja, `Olá, ${loja.nome}! Quero a peça ${p.nome} (${BRL(p.preco)}). Está disponível?`);
+  const frente = p.foto ? ganchoSVG()+imgPecaHTML(p,false) : pecaSVG(cor, false);
+  const verso = p.foto ? ganchoSVG()+imgPecaHTML(p,true) : pecaSVG(cor, true);
+  $("#iso-arara").innerHTML = `
+    <button class="fechar" id="isoa-fechar">Fechar ✕</button>
+    <button class="seta-lado" id="isoa-ant" style="left:22px" aria-label="Peça anterior">←</button>
+    <button class="seta-lado" id="isoa-prox" style="right:22px" aria-label="Próxima peça">→</button>
+    <div class="palco">
+      <div class="giro-palco" id="giro-palco" role="application" aria-label="Arraste para girar a peça em 360 graus; pinça ou botões para zoom">
+        <div class="giro-peca" id="giro-peca">
+          <div class="giro-face" id="face-frente">${frente}</div>
+          <div class="giro-face verso" id="face-verso">${verso}</div>
+        </div>
+      </div>
+      <div class="cores">${CORES.slice(0,4).map(c=>
+        `<button class="cor-mini" data-cor="${c}" aria-pressed="${c===cor}" aria-label="Cor ${c}">${pecaSVG(c,false)}</button>`).join("")}
+      </div>
+    </div>
+    <div class="zoom-acoes">
+      <button id="zoom-mais" aria-label="Aproximar, ver a malha">+</button>
+      <button id="zoom-menos" aria-label="Afastar">−</button>
+      <button id="zoom-reset" aria-label="Voltar ao tamanho normal" style="font-size:15px">1:1</button>
+    </div>
+    <h3>${esc(p.nome)}</h3><div class="preco">${BRL(p.preco)}</div>
+    <div class="toggle">
+      <button id="tg-frente" aria-pressed="${!costas}">Frente</button>
+      <button id="tg-costas" aria-pressed="${costas}">Costas</button>
+    </div>
+    <div class="giro-dica">Arraste pra girar 360° · pinça pra zoom na malha</div>
+    ${zap ? `<a class="zap" href="${zap}" target="_blank" rel="noopener" style="margin-top:12px">Ver disponibilidade ↗</a>` : ""}`;
+  const opTecido = { sombra:"drop-shadow(24px 34px 22px rgba(30,45,60,.3))", impulso:30 };
+  const tecidoFrente = aplicarTecido($("#face-frente"),
+    { ...opTecido, fonte: p.foto ? "img.foto-real" : "svg" });
+  const tecidoVerso = aplicarTecido($("#face-verso"),
+    { ...opTecido, fonte: p.foto ? "img.foto-real" : "svg",
+      espelhar: !!(p.foto && !p.fotoCostas) });
+  loopIsoArara.ligar([tecidoFrente, tecidoVerso]);
+  if (tecidoFrente) tecidoFrente.reconstruir();
+  aplicarGiro();
+  acordarGiro();
+  $("#isoa-fechar").onclick = () => {
+    $("#iso-arara").classList.remove("on");
+    if (fisicaAtual){ fisicaAtual.irPara(focoIdx); fisicaAtual.acordar(); }
+  };
+  const trocar = d => {
+    focoIdx = clampF(focoIdx+d, 0, loja.produtos.length-1);
+    giroIso.zoom = 1; giroIso.panX = 0; giroIso.panY = 0;
+    girarPara(0);
+    if (fisicaAtual){ fisicaAtual.st.pos = focoIdx; fisicaAtual.irPara(focoIdx); }
+    renderIsoArara();
+  };
+  $("#isoa-ant").onclick = () => trocar(-1);
+  $("#isoa-prox").onclick = () => trocar(1);
+  $("#tg-frente").onclick = () => girarPara(0);
+  $("#tg-costas").onclick = () => girarPara(180);
+  const zoomPara = z => {
+    giroIso.zoom = clampF(z, 1, 4);
+    if (giroIso.zoom === 1){ giroIso.panX = 0; giroIso.panY = 0; }
+    aplicarGiro();
+  };
+  $("#zoom-mais").onclick = () => zoomPara(giroIso.zoom*1.45);
+  $("#zoom-menos").onclick = () => zoomPara(giroIso.zoom/1.45);
+  $("#zoom-reset").onclick = () => zoomPara(1);
+  document.querySelectorAll("[data-cor]").forEach(b=>{ b.onclick = () => {
+    corSel[focoIdx] = b.dataset.cor;
+    const cab = document.querySelector(`.cabide[data-peca="${focoIdx}"]`);
+    if (cab && !loja.produtos[focoIdx].foto){
+      cab.innerHTML = pecaSVG(b.dataset.cor, false);
+      tecidosArara[focoIdx] = aplicarTecido(cab,{
+        sombra:"drop-shadow(18px 26px 18px rgba(30,45,60,.28))", impulso:34});
+      if (tecidosArara[focoIdx]) tecidosArara[focoIdx].reconstruir();
+      if (fisicaAtual) fisicaAtual.acordar();
+    }
+    renderIsoArara();
+  }; });
+  /* ponteiros: 1 dedo gira (ou move, com zoom), 2 dedos pinça */
+  const palcoGiro = $("#giro-palco");
+  const ponteiros = new Map();
+  let ultimoX = 0, ultimoY = 0, ultimoT = 0, distPinca = 0, zoomPinca = 1, ultimoToque = 0, moveuGiro = 0;
+  palcoGiro.addEventListener("pointerdown", e=>{
+    ponteiros.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    try{ palcoGiro.setPointerCapture(e.pointerId); }catch(_){}
+    ultimoX = e.clientX; ultimoY = e.clientY; ultimoT = performance.now(); moveuGiro = 0;
+    giroIso.vel = 0; giroIso.alvoAng = null;
+    if (ponteiros.size === 2){
+      const [a,b] = [...ponteiros.values()];
+      distPinca = Math.hypot(a.x-b.x, a.y-b.y); zoomPinca = giroIso.zoom;
+    }
+    acordarGiro();
+  });
+  palcoGiro.addEventListener("pointermove", e=>{
+    if (!ponteiros.has(e.pointerId)) return;
+    ponteiros.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if (ponteiros.size === 2){
+      const [a,b] = [...ponteiros.values()];
+      const d = Math.hypot(a.x-b.x, a.y-b.y);
+      if (distPinca > 0) zoomPara(zoomPinca * d/distPinca);
+      moveuGiro = 99;
+      return;
+    }
+    const dx = e.clientX-ultimoX, dy = e.clientY-ultimoY;
+    const agora = performance.now(), dt = Math.max(1, agora-ultimoT)/1000;
+    ultimoX = e.clientX; ultimoY = e.clientY; ultimoT = agora;
+    moveuGiro += Math.abs(dx)+Math.abs(dy);
+    if (giroIso.zoom > 1.02){
+      giroIso.panX = clampF(giroIso.panX+dx, -260, 260);
+      giroIso.panY = clampF(giroIso.panY+dy, -260, 260);
+    } else {
+      giroIso.ang += dx*0.45;
+      giroIso.vel = clampF(dx*0.45/dt, -720, 720);
+      loopIsoArara.impulso(clampF(dx*0.9, -40, 40));
+    }
+    aplicarGiro();
+  });
+  const soltarGiro = e=>{
+    const eraUm = ponteiros.size === 1;
+    ponteiros.delete(e.pointerId);
+    if (eraUm && moveuGiro < 8){
+      const agora = performance.now();
+      if (agora-ultimoToque < 320){ /* toque duplo: zoom na malha */
+        zoomPara(giroIso.zoom > 1.02 ? 1 : 2.4);
+        ultimoToque = 0;
+      } else ultimoToque = agora;
+      giroIso.vel = 0;
+    }
+    acordarGiro(); /* inércia continua no loop */
+  };
+  palcoGiro.addEventListener("pointerup", soltarGiro);
+  palcoGiro.addEventListener("pointercancel", soltarGiro);
+  palcoGiro.addEventListener("wheel", e=>{
+    e.preventDefault();
+    zoomPara(giroIso.zoom * (e.deltaY < 0 ? 1.12 : 0.89));
+  }, {passive:false});
+}
+document.addEventListener("keydown", e=>{
+  if (e.key === "Escape"){ fecharIsolado(); const i=$("#iso-arara"); if(i&&i.classList.contains("on")){ i.classList.remove("on"); if(fisicaAtual) fisicaAtual.acordar(); } }
+});
+
+
+/* ---------- reservas (salão/clínica) na prévia ---------- */
+let reservaSel = {servico:0, dia:"", hora:""};
+function htmlReservas(){
+  const dias=[]; const hoje=new Date();
+  for(let k=0;k<14;k++){ const d=new Date(hoje); d.setDate(hoje.getDate()+k);
+    dias.push({iso:d.toISOString().slice(0,10),
+      rot:d.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"})}); }
+  const horas=["09:00","10:00","11:00","13:00","14:00","15:00","16:00","17:00","18:00"];
+  return `<div class="catalogo">
+    <div class="topo"><span>Reservas</span><b>${esc(loja.nome)}</b><span>${esc((ESTILOS[loja.estilo]||{}).nome||"")}</span></div>
+    <div class="cat-hero"><span class="eyebrow">Agende seu horário</span><h2>${esc(loja.nome)}</h2>
+    <p>${esc((loja.plano&&loja.plano.resumo)||"Escolha o serviço, o dia e o horário.")}</p></div>
+    <div class="cat-grade">${loja.produtos.map((p,i)=>`
+      <article class="cat-card"><div class="cat-foto">${p.foto?`<img src="${p.foto}" alt="${esc(p.nome)}">`:`<span class="inicial">✂️</span>`}</div>
+      <div class="cat-info"><b>${esc(p.nome)}</b><small>${p.duracao?p.duracao+" min":""}${p.exemplo?" · exemplo, edite":""}</small>
+      <span class="cat-preco">${BRL(p.preco)}</span></div>
+      <button class="cat-add" data-servico="${i}" type="button">${reservaSel.servico===i?"✓ Escolhido":"Escolher"}</button></article>`).join("")}</div>
+    <div class="cat-carrinho"><h3>Dia e horário</h3>
+      <div class="cat-chips" style="justify-content:flex-start;padding:8px 0">${dias.map(d=>
+        `<button class="cat-chip" data-dia="${d.iso}" aria-pressed="${reservaSel.dia===d.iso}">${d.rot}</button>`).join("")}</div>
+      <div class="cat-chips" style="justify-content:flex-start;padding:8px 0">${horas.map(h=>
+        `<button class="cat-chip" data-hora="${h}" aria-pressed="${reservaSel.hora===h}">${h}</button>`).join("")}</div>
+      <input id="res-nome" placeholder="Seu nome"><input id="res-tel" placeholder="Seu WhatsApp">
+      <button class="cat-finalizar" id="res-confirmar" type="button">Confirmar reserva</button>
+      <p class="nota" id="res-ok" style="margin-top:8px"></p></div>
+    <div class="rodape">Prévia gerada pelo Agente Lookbook. Publique pra receber reservas no endereço público com painel.</div>
+  </div>`;
+}
+function ligarReservas(){
+  document.querySelectorAll("[data-servico]").forEach(b=>b.onclick=()=>{reservaSel.servico=+b.dataset.servico;renderSite();});
+  document.querySelectorAll("[data-dia]").forEach(b=>b.onclick=()=>{reservaSel.dia=b.dataset.dia;renderSite();});
+  document.querySelectorAll("[data-hora]").forEach(b=>b.onclick=()=>{reservaSel.hora=b.dataset.hora;renderSite();});
+  const btn=$("#res-confirmar");
+  if(btn) btn.onclick=async()=>{
+    if(!reservaSel.dia||!reservaSel.hora){ $("#res-ok").textContent="Escolha dia e horário."; return; }
+    const p=loja.produtos[reservaSel.servico];
+    const reserva={servico:p.nome,preco:p.preco,dia:reservaSel.dia,hora:reservaSel.hora,
+      cliente:$("#res-nome").value,telefone:$("#res-tel").value,loja:loja.nome,em:new Date().toISOString()};
+    try{ const rs=JSON.parse(localStorage.getItem("lookbook-reservas")||"[]");
+      rs.push(reserva); localStorage.setItem("lookbook-reservas",JSON.stringify(rs.slice(-100))); }catch(e){}
+    if(loja.slugPublicado){
+      try{ await fetch("https://exemplo.seu-subdominio.workers.dev/pedido",{method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({slug:loja.slugPublicado,tipo:"reserva",...reserva})}); }catch(e){}
+    }
+    const zap=zapLink(loja,`Olá, ${loja.nome}! Quero reservar ${p.nome} dia ${reservaSel.dia} às ${reservaSel.hora}.`);
+    $("#res-ok").textContent=`Reserva registrada: ${p.nome} · ${reservaSel.dia} ${reservaSel.hora}.`+(zap?" Abrindo o WhatsApp da loja…":"");
+    if(zap) window.open(zap,"_blank","noopener");
+  };
+}
+
+/* ---------- publicação real (endereço público + painel) ---------- */
+const LOJAS_URL = "https://exemplo.seu-subdominio.workers.dev";
+async function publicarLoja(){
+  const status=$("#pub-status");
+  const slug=($("#pub-slug").value||"").toLowerCase().trim()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"");
+  const senha=$("#pub-senha").value||"";
+  if(slug.length<3){ status.textContent="Escolha o endereço da loja (ex.: minha-loja)."; return; }
+  if(senha.length<6){ status.textContent="Crie a senha do lojista (mínimo 6 caracteres) — é ela que protege o painel e as edições."; return; }
+  status.textContent="Publicando loja, produtos e fotos…";
+  const dados={...loja, whatsapp:loja.whats,
+    teste:/^teste[- ]/i.test(slug)||/^teste\b/i.test(loja.nome||""),
+    estiloVars:(ESTILOS[loja.estilo]||ESTILOS.minimalista).vars};
+  try{
+    const r=await fetch(LOJAS_URL+"/publicar",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({slug,senha,dados})});
+    const j=await r.json();
+    if(!j.ok) throw new Error(j.erro||("HTTP "+r.status));
+    loja.slugPublicado=slug; atualizarHash();
+    status.innerHTML=`✅ Loja publicada: <a href="${j.url}" target="_blank" rel="noopener">${j.url}</a><br>`+
+      `${j.fotos} foto(s) publicadas. Editar aqui e tocar em publicar de novo atualiza a loja no ar. `+
+      `Painel: abra o endereço e toque em "Painel do lojista" com sua senha.`;
+  }catch(e){ status.textContent="Não publicou: "+e.message; }
+}
+
+/* ---------- catálogo universal + carrinho ---------- */
+let catFiltro = "Todos", catBusca = "";
+function chaveCarrinho(){ return "lookbook-carrinho-" + (loja.nome||"loja").toLowerCase().replace(/[^a-z0-9]+/g,"-"); }
+function lerCarrinho(){
+  try{ return JSON.parse(localStorage.getItem(chaveCarrinho())||"{}"); }catch(e){ return {}; }
+}
+function gravarCarrinho(c){
+  try{ localStorage.setItem(chaveCarrinho(), JSON.stringify(c)); }catch(e){}
+}
+function itensCarrinho(){
+  const c = lerCarrinho();
+  return Object.entries(c).map(([i,q])=>({i:+i,q,produto:loja.produtos[+i]}))
+    .filter(x=>x.produto && x.q>0);
+}
+function htmlCatalogo(){
+  const seg = SEGMENTOS.find(x=>x.id===loja.segmento) || SEGMENTOS[0];
+  const cats = ["Todos", ...new Set(loja.produtos.map(p=>p.categoria||seg.nome))];
+  const itens = itensCarrinho();
+  const totalItens = itens.reduce((s,x)=>s+x.q,0);
+  const total = itens.reduce((s,x)=>s+x.q*x.produto.preco,0);
+  return `
+  <div class="catalogo">
+    <div class="topo"><span>${esc(seg.nome)}</span><b>${esc(loja.nome)}</b><span>${esc((ESTILOS[loja.estilo]||{}).nome||"")}</span></div>
+    <div class="cat-hero">
+      <span class="eyebrow">${esc(seg.nome)}</span>
+      <h2>${esc(loja.nome)}</h2>
+      <p>Escolha, monte o carrinho e peça pelo WhatsApp — sem taxa de marketplace.</p>
+    </div>
+    <div class="cat-busca"><input id="cat-busca" type="search" placeholder="Buscar produto…" value="${esc(catBusca)}" aria-label="Buscar produto"></div>
+    <div class="cat-chips">${cats.map(c=>
+      `<button class="cat-chip" data-cat="${esc(c)}" aria-pressed="${c===catFiltro}">${esc(c)}</button>`).join("")}
+    </div>
+    <div class="cat-grade" id="cat-grade"></div>
+    <div id="cat-carrinho"></div>
+    <div class="cat-barra">
+      <b id="cat-resumo">${totalItens} ${totalItens===1?"item":"itens"} · ${BRL(total)}</b>
+      <button id="cat-ver" type="button">Ver carrinho</button>
+    </div>
+    <div class="rodape">Prévia gerada pelo Agente Lookbook para ${esc(loja.nome)}. Produtos marcados como exemplo são editáveis na edição rápida.</div>
+  </div>`;
+}
+function renderGradeCatalogo(){
+  const grade = $("#cat-grade"); if (!grade) return;
+  const lista = loja.produtos.map((p,i)=>({p,i})).filter(({p})=>
+    (catFiltro==="Todos" || (p.categoria||"")===catFiltro) &&
+    (!catBusca || p.nome.toLowerCase().includes(catBusca.toLowerCase())));
+  grade.innerHTML = lista.length ? lista.map(({p,i})=>`
+    <article class="cat-card">
+      <div class="cat-foto" style="background:linear-gradient(160deg,${p.cor},${p.cor}bb)">
+        ${p.foto?`<img class="${p.recortada?"recortada":""}" src="${p.foto}" alt="${esc(p.nome)}">`
+                :`<span class="inicial" aria-hidden="true">${esc(p.nome.charAt(0))}</span>`}
+      </div>
+      <div class="cat-info">
+        <small>${esc(p.categoria||"")}${p.exemplo?" · exemplo, edite":""}</small>
+        <b>${esc(p.nome)}</b>
+        ${p.descricao?`<small>${esc(p.descricao)}</small>`:""}
+        ${p.tamanhos?`<small>Tamanhos: ${esc(p.tamanhos.join(" · "))}</small>`:""}
+        ${typeof p.estoque==="number"?`<small>${p.estoque>0?"Em estoque: "+p.estoque:"Sem estoque"}</small>`:""}
+        <span class="cat-preco">${BRL(p.preco)}</span>
+      </div>
+      <button class="cat-add" data-add="${i}" type="button" ${p.estoque===0?"disabled":""}>${p.estoque===0?"Sem estoque":"Adicionar"}</button>
+    </article>`).join("")
+    : `<div class="cat-vazio">Nenhum produto encontrado. Limpe a busca ou troque a categoria.</div>`;
+  grade.querySelectorAll("[data-add]").forEach(b=>{ b.onclick = () => {
+    const c = lerCarrinho(); const i = b.dataset.add;
+    c[i] = (c[i]||0)+1; gravarCarrinho(c);
+    b.textContent = "Adicionado ✓";
+    setTimeout(()=>{ b.textContent = "Adicionar"; }, 900);
+    renderResumoCarrinho(); renderCarrinho();
+  }; });
+}
+function renderResumoCarrinho(){
+  const el = $("#cat-resumo"); if (!el) return;
+  const itens = itensCarrinho();
+  el.textContent = `${itens.reduce((s,x)=>s+x.q,0)} itens · ${BRL(itens.reduce((s,x)=>s+x.q*x.produto.preco,0))}`;
+}
+function renderCarrinho(){
+  const el = $("#cat-carrinho"); if (!el) return;
+  const itens = itensCarrinho();
+  if (!itens.length){ el.innerHTML = ""; return; }
+  const subtotal = itens.reduce((s,x)=>s+x.q*x.produto.preco,0);
+  el.innerHTML = `
+  <div class="cat-carrinho" id="carrinho-box">
+    <h3>Seu carrinho</h3>
+    ${itens.map(x=>`
+      <div class="cat-item">
+        <span><b>${esc(x.produto.nome)}</b><br><small>${BRL(x.produto.preco)} cada</small></span>
+        <button data-menos="${x.i}" aria-label="Diminuir">−</button><b>${x.q}</b>
+        <button data-mais="${x.i}" aria-label="Aumentar">+</button>
+        <b>${BRL(x.q*x.produto.preco)}</b>
+      </div>`).join("")}
+    <label><span class="eyebrow">Cupom (se a loja tiver)</span>
+      <input id="cat-cupom" type="text" placeholder="Código do cupom" autocomplete="off"></label>
+    <label><span class="eyebrow">Entrega</span>
+      <select id="cat-entrega">
+        <option value="retirada">Retirada na loja — grátis</option>
+        <option value="entrega">Entrega — valor a combinar no WhatsApp</option>
+      </select></label>
+    <div class="cat-linha"><span>Subtotal</span><b>${BRL(subtotal)}</b></div>
+    <div class="cat-linha" id="cat-desconto" style="display:none"><span>Desconto do cupom</span><b></b></div>
+    <div class="cat-linha"><span>Total</span><b id="cat-total">${BRL(subtotal)}</b></div>
+    <button class="cat-finalizar" id="cat-pedir" type="button">Pedir pelo WhatsApp</button>
+    <p class="nota" style="margin-top:10px">Pagamento combinado com a loja (Pix/cartão na entrega ou link de pagamento dela). Nenhuma cobrança é feita por esta página.</p>
+    <p class="nota" id="cat-pedido-ok" style="margin-top:6px"></p>
+  </div>`;
+  const ajustar = (i,d)=>{
+    const c = lerCarrinho(); c[i] = Math.max(0,(c[i]||0)+d);
+    if (!c[i]) delete c[i];
+    gravarCarrinho(c); renderResumoCarrinho(); renderCarrinho();
+  };
+  el.querySelectorAll("[data-mais]").forEach(b=>b.onclick=()=>ajustar(b.dataset.mais,1));
+  el.querySelectorAll("[data-menos]").forEach(b=>b.onclick=()=>ajustar(b.dataset.menos,-1));
+  const aplicarCupom = ()=>{
+    const codigo = ($("#cat-cupom").value||"").trim().toUpperCase();
+    const valido = loja.cupomCodigo && codigo === String(loja.cupomCodigo).toUpperCase();
+    const pct = valido ? clampF(+loja.cupomPct||0,0,90) : 0;
+    const desconto = subtotal*pct/100;
+    $("#cat-desconto").style.display = desconto ? "" : "none";
+    if (desconto) $("#cat-desconto").querySelector("b").textContent = "-"+BRL(desconto);
+    $("#cat-total").textContent = BRL(subtotal-desconto);
+    return {codigo: valido?codigo:"", desconto, total: subtotal-desconto};
+  };
+  $("#cat-cupom").addEventListener("input", aplicarCupom);
+  $("#cat-pedir").onclick = () => {
+    const {codigo, desconto, total} = aplicarCupom();
+    const entrega = $("#cat-entrega").value === "entrega" ? "Entrega (valor a combinar)" : "Retirada na loja";
+    const codigoPedido = "PED-" + Date.now().toString(36).toUpperCase().slice(-6);
+    /* pedido registrado neste aparelho (Fase 5 local; com banco
+       vira pedido no painel do lojista) */
+    try{
+      const pedidos = JSON.parse(localStorage.getItem("lookbook-pedidos")||"[]");
+      pedidos.push({codigo:codigoPedido, loja:loja.nome, itens:itens.map(x=>({nome:x.produto.nome,q:x.q,preco:x.produto.preco})),
+        subtotal, desconto, total, entrega, em:new Date().toISOString()});
+      localStorage.setItem("lookbook-pedidos", JSON.stringify(pedidos.slice(-100)));
+    }catch(e){}
+    const linhas = itens.map(x=>`• ${x.q}x ${x.produto.nome} — ${BRL(x.q*x.produto.preco)}`).join("\n");
+    const msg = `Olá, ${loja.nome}! Quero fazer o pedido ${codigoPedido}:\n${linhas}\n`+
+      (desconto?`Cupom ${codigo}: -${BRL(desconto)}\n`:"")+
+      `Total: ${BRL(total)}\n${entrega}`;
+    const zap = zapLink(loja, msg);
+    if (zap) window.open(zap, "_blank", "noopener");
+    else $("#cat-pedido-ok").textContent =
+      `Pedido ${codigoPedido} registrado neste aparelho. A loja ainda não cadastrou o WhatsApp para receber.`;
+    if (zap) $("#cat-pedido-ok").textContent = `Pedido ${codigoPedido} registrado e aberto no WhatsApp da loja.`;
+  };
+}
+function ligarCatalogo(){
+  renderGradeCatalogo(); renderCarrinho(); renderResumoCarrinho();
+  const busca = $("#cat-busca");
+  if (busca) busca.addEventListener("input", ()=>{ catBusca = busca.value; renderGradeCatalogo(); });
+  document.querySelectorAll("[data-cat]").forEach(b=>{ b.onclick = () => {
+    catFiltro = b.dataset.cat;
+    document.querySelectorAll("[data-cat]").forEach(x=>x.setAttribute("aria-pressed", String(x===b)));
+    renderGradeCatalogo();
+  }; });
+  const ver = $("#cat-ver");
+  if (ver) ver.onclick = () => {
+    renderCarrinho();
+    const box = $("#carrinho-box");
+    if (box) box.scrollIntoView({behavior:"smooth",block:"center"});
+    else ver.textContent = "Carrinho vazio — adicione um produto";
+  };
+}
+
+/* ---------- persistência local da loja ---------- */
+function salvarLojaLocal(){
+  if (!loja) return;
+  try{
+    localStorage.setItem("lookbook-loja-salva", JSON.stringify(loja));
+    loja.salvaComFotos = true;
+  }catch(e){
+    try{
+      const semFotos = {...loja, produtos: loja.produtos.map(({foto,fotoCostas,...r})=>r)};
+      localStorage.setItem("lookbook-loja-salva", JSON.stringify(semFotos));
+      loja.salvaComFotos = false;
+    }catch(_){ /* aparelho sem espaço: link continua valendo */ }
+  }
+}
+function lojaSalvaLocal(){
+  try{ return JSON.parse(localStorage.getItem("lookbook-loja-salva")||"null"); }
+  catch(e){ return null; }
+}
+
+/* ---------- editor rápido ---------- */
+function renderEditor(){
+  $("#ed-nome").value = loja.nome;
+  $("#ed-whats").value = loja.whats;
+  $("#ed-segmento").innerHTML = SEGMENTOS.map(x=>
+    `<option value="${x.id}"${x.id===loja.segmento?" selected":""}>${x.nome}</option>`).join("");
+  $("#ed-estilo").innerHTML = Object.entries(ESTILOS).map(([id,x])=>
+    `<option value="${id}"${id===loja.estilo?" selected":""}>${x.nome}</option>`).join("");
+  $("#ed-modulo").value = loja.modulo;
+  $("#ed-cupom").value = loja.cupomCodigo || "";
+  $("#ed-cupom-pct").value = loja.cupomPct || "";
+  $("#ed-segmento").onchange = e => { loja.segmento = e.target.value; aplicarEdicao(); };
+  $("#ed-estilo").onchange = e => { loja.estilo = e.target.value; aplicarEdicao(); };
+  $("#ed-modulo").onchange = e => { loja.modulo = e.target.value; aplicarEdicao(); };
+  $("#ed-cupom").oninput = e => { loja.cupomCodigo = e.target.value.trim().toUpperCase(); atualizarHash(); salvarLojaLocal(); };
+  $("#ed-cupom-pct").oninput = e => { loja.cupomPct = clampF(parseFloat(e.target.value)||0,0,90); atualizarHash(); salvarLojaLocal(); };
+  $("#ed-produtos").innerHTML = loja.produtos.map((p,i)=>`
+    <div class="prod-linha">
+      <input type="text" data-ed-nome="${i}" value="${esc(p.nome)}" aria-label="Nome do produto ${i+1}">
+      <input type="number" min="0" step="0.01" data-ed-preco="${i}" value="${p.preco}" aria-label="Preço do produto ${i+1}">
+      <span class="prod-foto-acoes"><label class="prod-foto-btn" aria-label="${p.foto?"Trocar foto fotografando":"Fotografar"} produto ${i+1}">📷 ${p.foto?"Trocar":"Foto"}<input type="file" accept="image/*" capture="environment" data-ed-foto="${i}" hidden></label><label class="prod-foto-btn" aria-label="Enviar foto da galeria para o produto ${i+1}">🖼️ Galeria<input type="file" accept="image/*" data-ed-foto="${i}" hidden></label></span>
+    </div>`).join("");
+  document.querySelectorAll("[data-ed-foto]").forEach(inp=>{ inp.addEventListener("change",()=>{ receberFotos(inp.files,+inp.dataset.edFoto); inp.value=""; }); });
+  tiraFotos($("#fotos-editor"), loja.produtos.filter(p=>p.foto).map(p=>({dataUrl:p.foto,nomeSugerido:p.nome,saida:p.recortada?"só a peça":"no site",recortada:p.recortada})));
+  $("#btn-baixar-fotos").style.display = fotosDaLoja().length ? "" : "none";
+  $("#ed-nome").oninput = e => { loja.nome = e.target.value; aplicarEdicao(); };
+  $("#ed-whats").oninput = e => { loja.whats = e.target.value.replace(/\D/g,""); aplicarEdicao(); };
+  document.querySelectorAll("[data-ed-nome]").forEach(inp=>{ inp.oninput = () => { loja.produtos[+inp.dataset.edNome].nome = inp.value; loja.produtos[+inp.dataset.edNome].exemplo = false; aplicarEdicao(); }; });
+  document.querySelectorAll("[data-ed-preco]").forEach(inp=>{ inp.oninput = () => { loja.produtos[+inp.dataset.edPreco].preco = parseFloat(inp.value)||0; loja.produtos[+inp.dataset.edPreco].exemplo = false; aplicarEdicao(); }; });
+}
+function aplicarEdicao(){ atualizarHash(); salvarLojaLocal(); renderSite(); }
+
+/* ---------- fluxo agente -> site -> link ---------- */
+function mostrarSite(modoVisitante){
+  $("#agente").style.display = "none";
+  $("#barra").classList.add("on");
+  $("#barra-tag").textContent = modoVisitante ? loja.nome : "Prévia do seu site — " + loja.nome;
+  $("#btn-editar").style.display = modoVisitante ? "none" : "";
+  $("#btn-criar-meu").style.display = modoVisitante ? "" : "none";
+  lookIdx = 0; focoIdx = 0; corSel = {};
+  renderSite();
+  if (!modoVisitante){ renderEditor(); atualizarHash(); salvarLojaLocal(); }
+  window.scrollTo({top:0});
+}
+function escolherModulo(m){
+  moduloSel = m; moduloManual = true;
+  for (const id of ["look","arara"])
+    $("#mod-"+id).setAttribute("aria-pressed", String(id===m));
+}
+$("#mod-look").onclick = () => escolherModulo("look");
+$("#mod-arara").onclick = () => escolherModulo("arara");
+(function(){
+  const salva = lojaSalvaLocal();
+  if (salva && salva.nome && Array.isArray(salva.produtos)){
+    const btn = $("#btn-continuar");
+    btn.style.display = "";
+    btn.textContent = `Continuar minha loja salva: ${salva.nome}`;
+    btn.onclick = () => { loja = salva; mostrarSite(false); };
+  }
+})();
+$("#form").addEventListener("submit", e=>{ e.preventDefault(); loja = montarLoja(); mostrarSite(false); });
+$("#btn-editar").onclick = () => { $("#editor").classList.toggle("on"); prepararRecorte();
+  const ps=$("#pub-slug");
+  if(ps&&loja&&!ps.value) ps.value=(loja.slugPublicado||loja.nome||"").toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+};
+$("#btn-publicar").onclick = publicarLoja;
+if ("requestIdleCallback" in window) requestIdleCallback(()=>prepararRecorte(), {timeout:4000});
+else setTimeout(prepararRecorte, 2500);
+$("#btn-link").onclick = async () => {
+  const link = linkDaLoja(loja);
+  const aviso = $("#aviso-link");
+  if (fotosDaLoja().length){
+    aviso.textContent = "Aviso: as fotos ficam neste aparelho e não vão dentro do link (foto não cabe no endereço). O link leva nome da loja, produtos e preços. Para guardar as fotos tratadas, use \"Baixar fotos tratadas\" na edição.";
+    aviso.classList.add("on");
+  } else aviso.classList.remove("on");
+  try { await navigator.clipboard.writeText(link); }
+  catch(e){ prompt("Copie o link do seu site:", link); return; }
+  $("#copiado").classList.add("on"); setTimeout(()=>$("#copiado").classList.remove("on"), 2200);
+};
+$("#btn-criar-meu").onclick = () => {
+  history.replaceState(null,"",location.pathname);
+  $("#site").classList.remove("on"); $("#barra").classList.remove("on"); $("#editor").classList.remove("on");
+  $("#agente").style.display = ""; window.scrollTo({top:0});
+};
+
+/* chegou pelo link: abre direto o site gerado */
+(function(){
+  const m = location.hash.match(/#loja=([A-Za-z0-9\-_]+)/);
+  if (m){
+    try { loja = decodificar(m[1]); if (loja && loja.nome && Array.isArray(loja.produtos)) mostrarSite(true); }
+    catch(e){ /* hash inválido: fica na tela do agente */ }
+  }
+})();
+</script>
+</body>
+</html>
